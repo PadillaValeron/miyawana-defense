@@ -6,9 +6,7 @@ var target_node: Node2D = null
 var last_known_target_pos: Vector2 = Vector2.ZERO
 var target_chest_offset_y: float = -120.0
 
-# Hunter -> Monster payload
 var damage_info: Dictionary = {}
-# Monster -> Hunter/Gate payload
 var is_enemy_projectile: bool = false
 var raw_enemy_damage: float = 0.0
 var is_launch_hit: bool = false
@@ -22,32 +20,31 @@ var arc_height: float = 110.0
 var elapsed: float = 0.0
 var is_launched: bool = false
 
-## Used by Hunters (passes Dictionary damage_info)
-func launch(from_pos: Vector2, target: Node2D, dmg_payload: Dictionary, kb_force: float, shooter_x: float, speed: float = 950.0) -> void:
+## Used by Hunters (custom_arc_height = -1 uses automatic distance-based arc)
+func launch(from_pos: Vector2, target: Node2D, dmg_payload: Dictionary, kb_force: float, shooter_x: float, speed: float = 950.0, custom_arc_height: float = -1.0) -> void:
 	is_enemy_projectile = false
 	damage_info = dmg_payload
-	init_flight(from_pos, target, kb_force, shooter_x, speed)
+	init_flight(from_pos, target, kb_force, shooter_x, speed, custom_arc_height)
 
-## Used by Monsters (passes raw damage & optional launch physics)
-func launch_enemy_projectile(from_pos: Vector2, target: Node2D, raw_dmg: float, kb_force: float, launches: bool, launch_h: float, shooter_x: float, speed: float = 750.0) -> void:
+## Used by Monsters
+func launch_enemy_projectile(from_pos: Vector2, target: Node2D, raw_dmg: float, kb_force: float, launches: bool, launch_h: float, shooter_x: float, speed: float = 750.0, custom_arc_height: float = -1.0) -> void:
 	is_enemy_projectile = true
 	raw_enemy_damage = raw_dmg
 	is_launch_hit = launches
 	launch_height = launch_h
-	init_flight(from_pos, target, kb_force, shooter_x, speed)
+	init_flight(from_pos, target, kb_force, shooter_x, speed, custom_arc_height)
 
-func init_flight(from_pos: Vector2, target: Node2D, kb_force: float, shooter_x: float, speed: float) -> void:
+func init_flight(from_pos: Vector2, target: Node2D, kb_force: float, shooter_x: float, speed: float, custom_arc_height: float = -1.0) -> void:
 	start_pos = from_pos
 	global_position = from_pos
 	target_node = target
 	knockback_force = kb_force
 	attacker_origin_x = shooter_x
 	
-	# Aim dynamically at chest height depending on target type
 	if target is Monster and target.data and target.data.texture_idle:
-		target_chest_offset_y = -target.data.texture_idle.get_height() * target.scale.y * 0.5
+		target_chest_offset_y = -float(target.data.texture_idle.get_height()) * target.scale.y * 0.5
 	elif target is Hunter and target.sprite and target.sprite.texture:
-		target_chest_offset_y = -target.sprite.texture.get_height() * 0.5
+		target_chest_offset_y = -float(target.sprite.texture.get_height()) * 0.5
 	elif target is GuildGate:
 		target_chest_offset_y = -220.0
 		
@@ -57,8 +54,13 @@ func init_flight(from_pos: Vector2, target: Node2D, kb_force: float, shooter_x: 
 		last_known_target_pos = from_pos + Vector2(300.0, 0.0)
 		
 	var dist: float = start_pos.distance_to(last_known_target_pos)
-	flight_duration = clampf(dist / speed, 0.20, 0.85)
-	arc_height = clampf(dist * 0.24, 35.0, 200.0)
+	flight_duration = clampf(dist / speed, 0.22, 0.85)
+	
+	if custom_arc_height >= 0.0:
+		arc_height = custom_arc_height
+	else:
+		arc_height = clampf(dist * 0.24, 35.0, 200.0)
+		
 	is_launched = true
 
 func is_target_still_valid() -> bool:

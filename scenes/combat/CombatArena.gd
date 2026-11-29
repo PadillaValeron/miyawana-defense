@@ -2,7 +2,7 @@ class_name CombatArena
 extends Node2D
 
 enum UIState { IDLE, PICK_HUNTER, PICK_MONSTER, CINEMATIC, GAME_OVER }
-enum PendingOrder { NONE, OFFENSE, RETREAT, TARGET }
+enum PendingOrder { NONE, OFFENSE, RETREAT, TARGET, SKILL_TARGET }
 
 @onready var camera: Camera2D = $Camera2D
 
@@ -20,6 +20,7 @@ enum PendingOrder { NONE, OFFENSE, RETREAT, TARGET }
 @onready var world_dark_overlay: ColorRect = $WorldDarkOverlay
 @onready var monsters_container: Node2D = $Entities/Monsters
 @onready var spawn_point: Marker2D = get_node_or_null("SpawnPoint")
+@onready var wave_manager: WaveManager = get_node_or_null("WaveManager")
 @onready var guild_gate: GuildGate = null
 
 # HUD Overlay & Containers
@@ -33,13 +34,23 @@ enum PendingOrder { NONE, OFFENSE, RETREAT, TARGET }
 @onready var monster_cards_container: HBoxContainer = $HUD/UIRoot/TopRight/MonsterCardsContainer
 @onready var skills_bar_container: HBoxContainer = $HUD/UIRoot/BottomRight/SkillsBar
 
-# Gate HUD, Warning & Defeat Overlay
+# Gate HUD, Warning, Wave Banner & Victory/Defeat
 @onready var gate_label: Label = get_node_or_null("HUD/UIRoot/TopCenter/GateStatus/GateLabel")
 @onready var gate_health_bar: ProgressBar = get_node_or_null("HUD/UIRoot/TopCenter/GateStatus/GateHealthBar")
 @onready var defeat_panel: Panel = get_node_or_null("HUD/UIRoot/DefeatPanel")
 @onready var btn_retry: Button = get_node_or_null("HUD/UIRoot/DefeatPanel/VBoxContainer/BtnRetry")
+@onready var victory_panel: Panel = get_node_or_null("HUD/UIRoot/VictoryPanel")
+@onready var btn_play_again: Button = get_node_or_null("HUD/UIRoot/VictoryPanel/VBoxContainer/BtnPlayAgain")
 @onready var boss_warning_indicator: Panel = get_node_or_null("HUD/UIRoot/BossWarningIndicator")
 @onready var boss_warning_label: Label = get_node_or_null("HUD/UIRoot/BossWarningIndicator/WarningLabel")
+
+# Wave Banner UI
+@onready var wave_banner: VBoxContainer = get_node_or_null("HUD/UIRoot/WaveBanner")
+@onready var wave_title_label: Label = get_node_or_null("HUD/UIRoot/WaveBanner/WaveTitleLabel")
+@onready var countdown_label: Label = get_node_or_null("HUD/UIRoot/WaveBanner/CountdownLabel")
+@onready var monsters_sub_label: Label = get_node_or_null("HUD/UIRoot/WaveBanner/MonstersSubLabel")
+@onready var preview_icons_container: HBoxContainer = get_node_or_null("HUD/UIRoot/WaveBanner/PreviewIcons")
+@onready var btn_skip_prep: Button = get_node_or_null("HUD/UIRoot/WaveBanner/BtnSkipPrep")
 
 @onready var btn_offense: Button = $HUD/UIRoot/BottomLeft/CommandBar/BtnOffense
 @onready var btn_retreat: Button = $HUD/UIRoot/BottomLeft/CommandBar/BtnRetreat
@@ -66,6 +77,7 @@ var pending_hunter: Hunter = null
 
 var previewed_hunter: Hunter = null
 var previewed_monster: Monster = null
+var prep_session_id: int = 0
 
 const DIMMED_COLOR: Color = Color(0.3, 0.3, 0.3, 1.0)
 const BRIGHT_COLOR: Color = Color(1.0, 1.0, 1.0, 1.0)
@@ -88,12 +100,12 @@ func _ready() -> void:
 		guild_gate.gate_destroyed.connect(_on_gate_destroyed)
 		_on_gate_health_changed(guild_gate.current_health, guild_gate.max_health)
 		
-	if defeat_panel:
-		defeat_panel.visible = false
-	if btn_retry:
-		btn_retry.pressed.connect(_on_retry_pressed)
-	if boss_warning_indicator:
-		boss_warning_indicator.visible = false
+	if defeat_panel: defeat_panel.visible = false
+	if victory_panel: victory_panel.visible = false
+	if btn_retry: btn_retry.pressed.connect(_on_retry_pressed)
+	if btn_play_again: btn_play_again.pressed.connect(_on_retry_pressed)
+	if boss_warning_indicator: boss_warning_indicator.visible = false
+	if wave_banner: wave_banner.visible = false
 			
 	for child in squad_portraits_container.get_children():
 		if child is HunterPortrait:
@@ -120,11 +132,97 @@ func _ready() -> void:
 	var half_width: float = get_half_visible_world_width()
 	if camera.position.x < half_width:
 		camera.position.x = half_width
+		
+	if wave_manager:
+		wave_manager.prep_started.connect(_on_wave_prep_started)
+		wave_manager.prep_tick.connect(_on_wave_prep_tick)
+		wave_manager.prep_ended.connect(_on_wave_prep_ended)
+		wave_manager.banner_announced.connect(_on_wave_banner_announced)
+		wave_manager.mission_victory.connect(_on_mission_victory)
+		if btn_skip_prep:
+			btn_skip_prep.pressed.connect(_on_btn_skip_prep_pressed)
+		wave_manager.start_mission(self)
 
 func _physics_process(_delta: float) -> void:
 	sort_monster_cards_by_distance()
 	refresh_all_target_badges()
 	update_offscreen_boss_warning()
+	
+	# Safety: If all monsters die while player was picking a target, auto-cancel cleanly!
+	if ui_state == UIState.PICK_MONSTER and active_monster_cards.is_empty():
+		cancel_command_mode()
+
+# ==============================================================================
+# WAVE BANNER UI & VICTORY HANDLERS
+# ==============================================================================
+
+func _on_wave_prep_started(title_text: String, preview_entries: Array[WaveSpawnEntry]) -> void:
+	if not wave_banner:
+		return
+	prep_session_id += 1
+	var current_session: int = prep_session_id
+	
+	wave_banner.visible = true
+	if wave_title_label: wave_title_label.text = title_text
+	if countdown_label: countdown_label.visible = true
+	if monsters_sub_label: monsters_sub_label.visible = true
+	
+	if preview_icons_container and monster_card_scene:
+		preview_icons_container.visible = true
+		for child in preview_icons_container.get_children():
+			child.queue_free()
+		for entry in preview_entries:
+			if entry and entry.monster_data:
+				var preview_card: MonsterCard = monster_card_scene.instantiate()
+				preview_icons_container.add_child(preview_card)
+				preview_card.setup_preview(entry.monster_data, entry.role)
+				
+	if btn_skip_prep:
+		btn_skip_prep.visible = true
+		btn_skip_prep.disabled = true
+		btn_skip_prep.text = "WAIT..."
+		await get_tree().create_timer(2.0).timeout
+		if current_session == prep_session_id and is_instance_valid(btn_skip_prep) and wave_manager and wave_manager.current_phase == WaveManager.Phase.PREP_COUNTDOWN:
+			btn_skip_prep.disabled = false
+			btn_skip_prep.text = "SKIP >>"
+
+func _on_btn_skip_prep_pressed() -> void:
+	if btn_skip_prep:
+		btn_skip_prep.disabled = true
+		btn_skip_prep.release_focus()
+	if wave_manager:
+		wave_manager.skip_prep()
+
+func _on_wave_prep_tick(seconds_left: int) -> void:
+	if countdown_label:
+		countdown_label.text = "%d seconds left" % seconds_left
+
+func _on_wave_prep_ended() -> void:
+	if wave_banner:
+		wave_banner.visible = false
+
+func _on_wave_banner_announced(text: String, duration: float) -> void:
+	if not wave_banner:
+		return
+	wave_banner.visible = true
+	if wave_title_label: wave_title_label.text = text
+	if countdown_label: countdown_label.visible = false
+	if monsters_sub_label: monsters_sub_label.visible = false
+	if preview_icons_container: preview_icons_container.visible = false
+	if btn_skip_prep: btn_skip_prep.visible = false
+	
+	await get_tree().create_timer(duration).timeout
+	if is_instance_valid(wave_banner) and wave_manager and wave_manager.current_phase != WaveManager.Phase.PREP_COUNTDOWN:
+		wave_banner.visible = false
+
+func _on_mission_victory() -> void:
+	if camera_focus_tween and camera_focus_tween.is_valid():
+		camera_focus_tween.kill()
+	reset_ui_to_idle()
+	ui_state = UIState.GAME_OVER
+	Engine.time_scale = 0.0
+	if wave_banner: wave_banner.visible = false
+	if victory_panel: victory_panel.visible = true
 
 # ==============================================================================
 # OFF-SCREEN BOSS WARNING TELEGRAPH (!!)
@@ -140,56 +238,45 @@ func _on_boss_warning_changed(monster: Node2D, is_warning: bool) -> void:
 func update_offscreen_boss_warning() -> void:
 	if not boss_warning_indicator:
 		return
-		
 	warning_monsters = warning_monsters.filter(func(m): return is_instance_valid(m) and m.current_state != Monster.State.DEAD)
 	if warning_monsters.is_empty() or ui_state == UIState.CINEMATIC or ui_state == UIState.GAME_OVER:
 		boss_warning_indicator.visible = false
 		return
 		
 	var boss: Monster = warning_monsters[0]
-	# Converts world coordinates cleanly into current 1280x720 screen space!
 	var screen_pos: Vector2 = boss.get_global_transform_with_canvas().origin
 	var view_size: Vector2 = get_viewport_rect().size
 	
 	if screen_pos.x > view_size.x:
-		# Off-screen to the RIGHT
 		boss_warning_indicator.visible = true
 		boss_warning_indicator.position.x = view_size.x - boss_warning_indicator.size.x - 16.0
 		boss_warning_indicator.position.y = clampf(screen_pos.y - 160.0, 90.0, view_size.y - 110.0)
-		if boss_warning_label:
-			boss_warning_label.text = "!! APEX >>"
+		if boss_warning_label: boss_warning_label.text = "!! APEX >>"
 	elif screen_pos.x < 0.0:
-		# Off-screen to the LEFT
 		boss_warning_indicator.visible = true
 		boss_warning_indicator.position.x = 16.0
 		boss_warning_indicator.position.y = clampf(screen_pos.y - 160.0, 90.0, view_size.y - 110.0)
-		if boss_warning_label:
-			boss_warning_label.text = "<< APEX !!"
+		if boss_warning_label: boss_warning_label.text = "<< APEX !!"
 	else:
-		# Already visible inside viewport
 		boss_warning_indicator.visible = false
 		
-	# Urgent blinking effect
 	if boss_warning_indicator.visible:
 		var pulse: float = 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.015)
 		boss_warning_indicator.modulate.a = lerpf(0.45, 1.0, pulse)
 
 # ==============================================================================
-# BOSS MASSIVE ATTACK CINEMATIC (SUPER FREEZE & 0.32x ZOOM OUT)
+# BOSS MASSIVE ATTACK CINEMATIC
 # ==============================================================================
 
 func begin_boss_massive_cinematic(boss: Monster, gate: GuildGate) -> void:
-	# Clean up any active Bullet-Time or camera pans cleanly
 	reset_ui_to_idle()
 	ui_state = UIState.CINEMATIC
 	is_dragging_camera = false
-	
 	if camera_focus_tween and camera_focus_tween.is_valid():
 		camera_focus_tween.kill()
 		
 	boss_cam_saved_pos = camera.position
 	boss_cam_saved_zoom = camera.zoom
-	
 	Engine.time_scale = 0.0
 	input_blocker.visible = true
 	
@@ -198,12 +285,9 @@ func begin_boss_massive_cinematic(boss: Monster, gate: GuildGate) -> void:
 	bottom_left_hud.modulate = DIMMED_COLOR
 	bottom_right_hud.modulate = DIMMED_COLOR
 	
-	# Spotlight BOTH the Boss AND the Guild Gate above the dark curtain!
 	boss.set_highlight(true)
-	if is_instance_valid(gate):
-		gate.z_index = 50
+	if is_instance_valid(gate): gate.z_index = 50
 		
-	# Zoom OUT to 0.32 centered cleanly between Gate and Boss!
 	var gate_x: float = gate.get_front_wall_x() if is_instance_valid(gate) else 140.0
 	var midpoint_x: float = (gate_x + boss.global_position.x) * 0.5
 	var center_y: float = boss.global_position.y - 220.0
@@ -218,7 +302,6 @@ func begin_boss_massive_cinematic(boss: Monster, gate: GuildGate) -> void:
 	tween_in.tween_property(camera, "zoom", Vector2(0.32, 0.32), 0.22).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 	await tween_in.finished
 	
-	# Dramatic crimson MUGEN boss flash!
 	if is_instance_valid(boss):
 		boss.sprite.modulate = Color(5.0, 1.2, 1.5)
 		var f_tween: Tween = create_tween()
@@ -228,15 +311,11 @@ func begin_boss_massive_cinematic(boss: Monster, gate: GuildGate) -> void:
 	await get_tree().create_timer(0.28, true, false, true).timeout
 
 func end_boss_massive_cinematic(boss: Monster, gate: GuildGate) -> void:
-	if is_instance_valid(boss):
-		boss.set_highlight(false)
-	if is_instance_valid(gate):
-		gate.z_index = 0
+	if is_instance_valid(boss): boss.set_highlight(false)
+	if is_instance_valid(gate): gate.z_index = 0
 		
 	if ui_state != UIState.GAME_OVER:
 		reset_ui_to_idle()
-		
-		# Smoothly zoom camera back to normal 0.5x around the Gate impact while darkness clears
 		var half_w: float = get_viewport_rect().size.x / (2.0 * boss_cam_saved_zoom.x)
 		var return_x: float = clampf(boss_cam_saved_pos.x, half_w, max(half_w, lane_total_width - half_w))
 		
@@ -269,8 +348,8 @@ func _on_gate_destroyed() -> void:
 	reset_ui_to_idle()
 	ui_state = UIState.GAME_OVER
 	Engine.time_scale = 0.0
-	if defeat_panel:
-		defeat_panel.visible = true
+	if wave_banner: wave_banner.visible = false
+	if defeat_panel: defeat_panel.visible = true
 
 func _on_retry_pressed() -> void:
 	Engine.time_scale = 1.0
@@ -280,13 +359,12 @@ func _on_retry_pressed() -> void:
 # MONSTER SPAWNING SYSTEM
 # ==============================================================================
 
-func spawn_monster(monster_data: MonsterData, role: Monster.Role) -> void:
+func spawn_monster(monster_data: MonsterData, role: Monster.Role, bypass_limit: bool = false) -> Monster:
 	if not monster_scene or not monster_data:
 		push_warning("Cannot spawn monster: missing monster_scene or monster_data!")
-		return
-	if active_monster_cards.size() >= max_active_monsters:
-		print("Max simultaneous monsters reached (", max_active_monsters, ")")
-		return
+		return null
+	if not bypass_limit and active_monster_cards.size() >= max_active_monsters:
+		return null
 		
 	var new_monster: Monster = monster_scene.instantiate()
 	new_monster.data = monster_data
@@ -301,9 +379,10 @@ func spawn_monster(monster_data: MonsterData, role: Monster.Role) -> void:
 		
 	new_monster.global_position = base_spawn_pos + Vector2(randf_range(-40.0, 40.0), randf_range(-20.0, 20.0))
 	register_monster(new_monster)
+	return new_monster
 
 # ==============================================================================
-# M.U.G.E.N. STYLE SKILL CUT-IN & DISPATCHER
+# M.U.G.E.N. STYLE SKILL CUT-IN & TARGETED / UNTARGETED DISPATCHER
 # ==============================================================================
 
 func _on_skill_button_clicked(hunter: Hunter) -> void:
@@ -316,14 +395,38 @@ func trigger_hunter_skill(hunter: Hunter) -> bool:
 		return false
 	if not hunter.can_use_active_skill():
 		return false
-	hunter.prepare_active_skill()
-	if hunter.data.active_skill.play_cut_in:
-		await play_skill_cut_in(hunter)
-	if is_instance_valid(hunter) and ui_state != UIState.GAME_OVER:
-		hunter.execute_prepared_skill()
+		
+	var skill: ActiveSkillData = hunter.data.active_skill
+	
+	if skill.requires_target_selection:
+		# Do not allow casting a targeted skill if there are zero monsters alive
+		if get_tree().get_nodes_in_group("monsters").is_empty():
+			print("No valid monsters to target!")
+			return false
+			
+		# Lock hunter WITHOUT consuming cooldown yet (refunded if player cancels!)
+		hunter.prepare_active_skill(false)
+		if skill.play_cut_in:
+			await play_skill_cut_in(hunter, true) # Keep darkness smoothly into Bullet Time!
+			
+		if is_instance_valid(hunter) and ui_state != UIState.GAME_OVER:
+			if get_tree().get_nodes_in_group("monsters").is_empty():
+				hunter.cancel_prepared_skill()
+				reset_ui_to_idle()
+				return false
+			pending_order = PendingOrder.SKILL_TARGET
+			pending_hunter = hunter
+			enter_pick_monster_mode()
+	else:
+		# Standard untargeted skill: consume cooldown immediately
+		hunter.prepare_active_skill(true)
+		if skill.play_cut_in:
+			await play_skill_cut_in(hunter, false)
+		if is_instance_valid(hunter) and ui_state != UIState.GAME_OVER:
+			hunter.execute_prepared_skill()
 	return true
 
-func play_skill_cut_in(hunter: Hunter) -> void:
+func play_skill_cut_in(hunter: Hunter, keep_dark_for_targeting: bool = false) -> void:
 	ui_state = UIState.CINEMATIC
 	is_dragging_camera = false
 	if camera_focus_tween and camera_focus_tween.is_valid():
@@ -340,7 +443,7 @@ func play_skill_cut_in(hunter: Hunter) -> void:
 	bottom_right_hud.modulate = DIMMED_COLOR
 	
 	hunter.set_highlight(true)
-	var half_h: float = hunter.sprite.texture.get_height() * 0.5 if hunter.sprite.texture else 180.0
+	var half_h: float = float(hunter.sprite.texture.get_height()) * 0.5 if hunter.sprite.texture else 180.0
 	var zoom_target_pos: Vector2 = Vector2(hunter.global_position.x, hunter.global_position.y - half_h)
 	
 	world_dark_overlay.modulate.a = 0.0
@@ -365,21 +468,27 @@ func play_skill_cut_in(hunter: Hunter) -> void:
 	await get_tree().create_timer(0.32, true, false, true).timeout
 	
 	var target_out_x: float = original_cam_pos.x
-	if is_instance_valid(hunter):
+	if is_instance_valid(hunter) and not keep_dark_for_targeting:
 		var half_w: float = get_viewport_rect().size.x / (2.0 * original_cam_zoom.x)
 		target_out_x = clampf(hunter.global_position.x, half_w, max(half_w, lane_total_width - half_w))
 		
 	var tween_out: Tween = create_tween().set_parallel(true)
 	tween_out.set_ignore_time_scale(true)
-	tween_out.tween_property(world_dark_overlay, "modulate:a", 0.0, 0.16)
+	if keep_dark_for_targeting:
+		# Smoothly relax darkness to standard 1.0 opacity for Bullet-Time Target UI
+		tween_out.tween_property(world_dark_overlay, "modulate:a", 1.0, 0.16)
+	else:
+		tween_out.tween_property(world_dark_overlay, "modulate:a", 0.0, 0.16)
 	tween_out.tween_property(camera, "position", Vector2(target_out_x, original_cam_pos.y), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween_out.tween_property(camera, "zoom", original_cam_zoom, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	await tween_out.finished
 	
 	if is_instance_valid(hunter):
 		hunter.set_highlight(false)
-	bottom_left_hud.modulate = BRIGHT_COLOR
-	reset_ui_to_idle()
+		
+	if not keep_dark_for_targeting:
+		bottom_left_hud.modulate = BRIGHT_COLOR
+		reset_ui_to_idle()
 
 # ==============================================================================
 # GUIDED BULLET-TIME COMMAND WORKFLOW
@@ -455,6 +564,7 @@ func enter_pick_hunter_mode(order: PendingOrder) -> void:
 	
 	top_left_hud.modulate = BRIGHT_COLOR
 	top_right_hud.modulate = DIMMED_COLOR
+	bottom_left_hud.modulate = BRIGHT_COLOR
 	bottom_right_hud.modulate = DIMMED_COLOR
 	
 	btn_cancel.visible = true
@@ -476,11 +586,28 @@ func enter_pick_hunter_mode(order: PendingOrder) -> void:
 func enter_pick_monster_mode() -> void:
 	ui_state = UIState.PICK_MONSTER
 	clear_monster_preview()
+	
+	Engine.time_scale = 0.2
+	world_dark_overlay.modulate.a = 1.0
+	world_dark_overlay.visible = true
+	input_blocker.visible = true
+	
 	top_left_hud.modulate = DIMMED_COLOR
 	top_right_hud.modulate = BRIGHT_COLOR
+	bottom_left_hud.modulate = BRIGHT_COLOR
+	bottom_right_hud.modulate = DIMMED_COLOR
+	
+	btn_offense.disabled = true
+	btn_retreat.disabled = true
 	btn_target.disabled = true
+	
+	btn_offense.modulate = DIMMED_COLOR
+	btn_retreat.modulate = DIMMED_COLOR
 	btn_target.modulate = DIMMED_COLOR
 	btn_target.text = "🎯 TARGET"
+	
+	btn_cancel.visible = true
+	btn_cancel.modulate = BRIGHT_COLOR
 
 func execute_order_for_target(target_hunter: Hunter, target_monster: Monster = null) -> void:
 	match pending_order:
@@ -509,9 +636,21 @@ func execute_order_for_target(target_hunter: Hunter, target_monster: Monster = n
 					for h in active_hunters:
 						if h.current_state != Hunter.State.FAINTED:
 							h.order_focus(target_monster)
+		PendingOrder.SKILL_TARGET:
+			if is_instance_valid(target_hunter) and is_instance_valid(target_monster):
+				var chosen_hunter: Hunter = target_hunter
+				var chosen_monster: Monster = target_monster
+				chosen_hunter.start_skill_cooldown()
+				reset_ui_to_idle()
+				chosen_hunter.execute_prepared_skill(chosen_monster)
+				return
+				
 	reset_ui_to_idle()
 
 func cancel_command_mode() -> void:
+	# Refund targeted skill preparation if canceled before picking a monster!
+	if pending_order == PendingOrder.SKILL_TARGET and is_instance_valid(pending_hunter):
+		pending_hunter.cancel_prepared_skill()
 	reset_ui_to_idle()
 
 func reset_ui_to_idle() -> void:
@@ -607,7 +746,7 @@ func _on_monster_card_unhovered(monster: Monster) -> void:
 		monster.set_highlight(false)
 
 # ==============================================================================
-# CAMERA & DEMO SPAWNER INPUTS
+# CAMERA & SANDBOX DEBUG INPUTS
 # ==============================================================================
 
 func get_half_visible_world_width() -> float:
@@ -647,15 +786,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			if camera_focus_tween and camera_focus_tween.is_valid():
 				camera_focus_tween.kill()
 	elif event is InputEventKey and event.is_pressed() and not event.is_echo():
-		match event.keycode:
-			KEY_1:
-				spawn_monster(default_monster_data, Monster.Role.INVADER)
-			KEY_2:
-				spawn_monster(default_monster_data, Monster.Role.RUSHER)
-			KEY_3:
-				spawn_monster(default_monster_data, Monster.Role.TARGETER)
-			KEY_4:
-				spawn_monster(default_monster_data, Monster.Role.APEX)
+		if wave_manager and wave_manager.current_phase == WaveManager.Phase.SANDBOX:
+			match event.keycode:
+				KEY_1: spawn_monster(default_monster_data, Monster.Role.INVADER)
+				KEY_2: spawn_monster(default_monster_data, Monster.Role.RUSHER)
+				KEY_3: spawn_monster(default_monster_data, Monster.Role.TARGETER)
+				KEY_4: spawn_monster(default_monster_data, Monster.Role.APEX)
 
 # ==============================================================================
 # MONSTER HUD MANAGEMENT, FLOATING TEXT & CAMERA FOCUS

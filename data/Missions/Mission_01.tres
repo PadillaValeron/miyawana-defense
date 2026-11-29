@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="MissionData" format=3 uid="uid://crujcue8cmwur"]
+
+[ext_resource type="Script" uid="uid://vbwm51x8bkux" path="res://scripts/resources/WaveSpawnEntry.gd" id="1_mrmlr"]
+[ext_resource type="Script" uid="uid://chappmolyxhiq" path="res://scripts/resources/MissionData.gd" id="2_2vsg7"]
+[ext_resource type="Script" uid="uid://cv5nk0qwfgubn" path="res://scripts/resources/HordeData.gd" id="2_w07d1"]
+[ext_resource type="Resource" uid="uid://1xlxec85vfqm" path="res://data/Monsters/Monster_Dummy.tres" id="3_w07d1"]
+
+[sub_resource type="Resource" id="Resource_k23fx"]
+script = ExtResource("1_mrmlr")
+monster_data = ExtResource("3_w07d1")
+role = 2
+metadata/_custom_type_script = "uid://vbwm51x8bkux"
+
+[sub_resource type="Resource" id="Resource_fr1rp"]
+script = ExtResource("1_mrmlr")
+monster_data = ExtResource("3_w07d1")
+role = 1
+metadata/_custom_type_script = "uid://vbwm51x8bkux"
+
+[sub_resource type="Resource" id="Resource_kapql"]
+script = ExtResource("1_mrmlr")
+monster_data = ExtResource("3_w07d1")
+metadata/_custom_type_script = "uid://vbwm51x8bkux"
+
+[sub_resource type="Resource" id="Resource_u1yet"]
+script = ExtResource("1_mrmlr")
+monster_data = ExtResource("3_w07d1")
+role = 2
+metadata/_custom_type_script = "uid://vbwm51x8bkux"
+
+[sub_resource type="Resource" id="Resource_78147"]
+script = ExtResource("2_w07d1")
+spawn_duration = 25.0
+spawn_interval = 5.0
+max_simultaneous = 3
+spawn_pool = Array[ExtResource("1_mrmlr")]([SubResource("Resource_kapql"), SubResource("Resource_u1yet")])
+metadata/_custom_type_script = "uid://cv5nk0qwfgubn"
+
+[sub_resource type="Resource" id="Resource_w07d1"]
+script = ExtResource("1_mrmlr")
+monster_data = ExtResource("3_w07d1")
+metadata/_custom_type_script = "uid://vbwm51x8bkux"
+
+[sub_resource type="Resource" id="Resource_wm361"]
+script = ExtResource("1_mrmlr")
+monster_data = ExtResource("3_w07d1")
+role = 2
+metadata/_custom_type_script = "uid://vbwm51x8bkux"
+
+[sub_resource type="Resource" id="Resource_e5d73"]
+script = ExtResource("1_mrmlr")
+monster_data = ExtResource("3_w07d1")
+role = 1
+metadata/_custom_type_script = "uid://vbwm51x8bkux"
+
+[sub_resource type="Resource" id="Resource_5wod8"]
+script = ExtResource("2_w07d1")
+spawn_duration = 30.0
+max_simultaneous = 4
+spawn_pool = Array[ExtResource("1_mrmlr")]([SubResource("Resource_w07d1"), SubResource("Resource_wm361"), SubResource("Resource_e5d73")])
+metadata/_custom_type_script = "uid://cv5nk0qwfgubn"
+
+[sub_resource type="Resource" id="Resource_m6vmf"]
+script = ExtResource("1_mrmlr")
+monster_data = ExtResource("3_w07d1")
+metadata/_custom_type_script = "uid://vbwm51x8bkux"
+
+[sub_resource type="Resource" id="Resource_vx3qp"]
+script = ExtResource("1_mrmlr")
+monster_data = ExtResource("3_w07d1")
+metadata/_custom_type_script = "uid://vbwm51x8bkux"
+
+[sub_resource type="Resource" id="Resource_1dl6g"]
+script = ExtResource("1_mrmlr")
+monster_data = ExtResource("3_w07d1")
+metadata/_custom_type_script = "uid://vbwm51x8bkux"
+
+[sub_resource type="Resource" id="Resource_m4ihi"]
+script = ExtResource("2_w07d1")
+spawn_duration = 12.0
+spawn_interval = 4.0
+spawn_pool = Array[ExtResource("1_mrmlr")]([SubResource("Resource_m6vmf"), SubResource("Resource_vx3qp"), SubResource("Resource_1dl6g")])
+metadata/_custom_type_script = "uid://cv5nk0qwfgubn"
+
+[resource]
+script = ExtResource("2_2vsg7")
+horde_1 = SubResource("Resource_78147")
+horde_2 = SubResource("Resource_5wod8")
+horde_3_prelude = SubResource("Resource_m4ihi")
+apex_boss_data = ExtResource("3_w07d1")
+apex_summon_pool = Array[ExtResource("1_mrmlr")]([SubResource("Resource_k23fx"), SubResource("Resource_fr1rp")])
+metadata/_custom_type_script = "uid://chappmolyxhiq"

@@ -6,15 +6,15 @@
 [resource]
 script = ExtResource("1_353na")
 id = "TestBow"
-weapon_name = "Test bow"
+weapon_name = "Bow"
 category = 4
 is_ranged = true
 projectile_scene = ExtResource("1_s86bj")
 damage_type = 2
 attack_power = 45.0
 defense_bonus = 0.0
-affinity = 30.0
+affinity = 25.0
 sharpness = 4
 element_type = 4
-element_power = 25.0
+element_power = 22.0
 metadata/_custom_type_script = "uid://cxahtyp6q4nu2"

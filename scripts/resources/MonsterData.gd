@@ -14,6 +14,18 @@ extends Resource
 @export var attack_cooldown: float = 1.8
 @export var basic_knockback: float = 25.0
 
+@export_group("Stun Mechanics (Blunt Gauge)")
+## Damage buildup required to stun this monster
+@export var stun_threshold: float = 100.0
+## How many stun points drain per second passively
+@export var stun_decay_per_second: float = 8.0
+## Seconds the monster stays stunned when threshold is reached
+@export var stun_duration: float = 3.5
+## Multiplier to stun threshold if this monster spawns as APEX
+@export var apex_stun_threshold_mult: float = 1.8
+## Multiplier applied to threshold after each stun (prevents infinite stunlocks)
+@export var stun_resistance_growth: float = 1.35
+
 @export_group("Physical Resistances (Multipliers)")
 @export var res_slash: float = 1.0
 @export var res_blunt: float = 1.0
@@ -36,7 +48,6 @@ extends Resource
 @export var apex_scale_multiplier: float = 1.4
 @export var apex_health_multiplier: float = 2.5
 @export var apex_attack_multiplier: float = 1.5
-## Scheduled Gate Attack event unlocked exclusively by Apex monsters
 @export var apex_gate_attack: GateAttackData
 
 @export_group("Combat Special Moves (RNG)")

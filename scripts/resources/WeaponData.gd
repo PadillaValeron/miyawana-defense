@@ -12,13 +12,14 @@ enum Sharpness { RED, ORANGE, YELLOW, GREEN, BLUE, WHITE, PURPLE }
 @export var icon: Texture2D
 @export var category: WeaponCategory = WeaponCategory.GREATSWORD
 @export var is_ranged: bool = false
-## Scene to spawn when attacking if is_ranged is true (e.g. ArrowProjectile.tscn)
 @export var projectile_scene: PackedScene
 
 @export_group("Combat Stats")
 @export var damage_type: DamageType = DamageType.SLASH
 @export var attack_power: float = 80.0
 @export var defense_bonus: float = 10.0
+## Stun buildup applied per hit to monster's hidden stun bar (mostly >0 for Hammers/Blunt)
+@export var stun_power: float = 0.0
 @export_range(-100.0, 100.0) var affinity: float = 0.0
 @export var sharpness: Sharpness = Sharpness.GREEN
 

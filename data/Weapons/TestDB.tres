@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://6dytbuq2l0sy"]
+
+[ext_resource type="Script" uid="uid://cxahtyp6q4nu2" path="res://scripts/resources/WeaponData.gd" id="1_5eudm"]
+
+[resource]
+script = ExtResource("1_5eudm")
+id = "TeestDB"
+weapon_name = "Dual blades"
+category = 1
+attack_power = 38.0
+defense_bonus = 5.0
+affinity = 20.0
+metadata/_custom_type_script = "uid://cxahtyp6q4nu2"

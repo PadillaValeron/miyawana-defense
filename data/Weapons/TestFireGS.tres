@@ -6,9 +6,9 @@
 script = ExtResource("1_h7miq")
 id = "FireGs"
 weapon_name = "Volcanic splitter"
-attack_power = 60.0
-affinity = 25.0
-sharpness = 5
+attack_power = 65.0
+defense_bonus = 15.0
+affinity = 15.0
 element_type = 1
-element_power = 35.0
+element_power = 20.0
 metadata/_custom_type_script = "uid://cxahtyp6q4nu2"

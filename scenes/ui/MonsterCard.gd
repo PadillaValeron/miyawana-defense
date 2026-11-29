@@ -15,17 +15,22 @@ signal card_clicked(monster: Monster)
 var target_monster: Monster = null
 var is_hovered: bool = false
 var is_preview_selected: bool = false
+var is_static_preview: bool = false
 
 func _ready() -> void:
 	mouse_entered.connect(_on_mouse_entered)
 	mouse_exited.connect(_on_mouse_exited)
 
 func _gui_input(event: InputEvent) -> void:
+	if is_static_preview:
+		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.is_pressed():
 		if is_instance_valid(target_monster):
 			card_clicked.emit(target_monster)
 
+## Standard combat card setup linked to a live monster
 func setup(monster: Monster) -> void:
+	is_static_preview = false
 	target_monster = monster
 	
 	if monster.data:
@@ -36,10 +41,25 @@ func setup(monster: Monster) -> void:
 			
 	setup_role_badge(monster.role)
 	
+	health_bar.visible = true
 	health_bar.max_value = monster.max_health
 	health_bar.value = monster.current_health
 	monster.health_changed.connect(_on_monster_health_changed)
 	monster.died.connect(_on_monster_died)
+
+## Preview-only setup for the "Monsters appearing" Wave Banner!
+func setup_preview(m_data: MonsterData, m_role: Monster.Role) -> void:
+	is_static_preview = true
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	health_bar.visible = false
+	custom_minimum_size = Vector2(72, 72)
+	
+	if m_data:
+		if m_data.icon_portrait:
+			monster_icon.texture = m_data.icon_portrait
+		elif m_data.texture_idle:
+			monster_icon.texture = m_data.texture_idle
+	setup_role_badge(m_role)
 
 func setup_role_badge(role: Monster.Role) -> void:
 	match role:
@@ -62,9 +82,9 @@ func set_preview_selected(selected: bool) -> void:
 
 func update_frame_visual() -> void:
 	if is_preview_selected:
-		card_frame.self_modulate = Color(1.8, 1.5, 0.4) # Bright gold selection
-	elif is_hovered:
-		card_frame.self_modulate = Color(1.5, 1.5, 1.5) # Hover highlight
+		card_frame.self_modulate = Color(1.8, 1.5, 0.4)
+	elif is_hovered and not is_static_preview:
+		card_frame.self_modulate = Color(1.5, 1.5, 1.5)
 	else:
 		card_frame.self_modulate = Color(1.0, 1.0, 1.0)
 
@@ -91,12 +111,16 @@ func _on_monster_died(_monster: Monster) -> void:
 	queue_free()
 
 func _on_mouse_entered() -> void:
+	if is_static_preview:
+		return
 	is_hovered = true
 	update_frame_visual()
 	if is_instance_valid(target_monster):
 		card_hovered.emit(target_monster)
 
 func _on_mouse_exited() -> void:
+	if is_static_preview:
+		return
 	is_hovered = false
 	update_frame_visual()
 	if is_instance_valid(target_monster):

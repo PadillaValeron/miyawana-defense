@@ -25,8 +25,17 @@ var current_target: Node2D = null
 var attack_timer: float = 0.0
 var target_reevaluate_timer: float = 0.0
 var gate_attack_timer: float = 0.0
+var roar_summon_timer: float = 0.0
 var stun_timer: float = 0.0
 var range_variance: float = 0.0
+
+const APEX_ROAR_INTERVAL: float = 18.0
+
+# Blunt / Impact Stun Gauge
+var current_stun_threshold: float = 100.0
+var current_stun_buildup: float = 0.0
+var stun_stars_root: Node2D = null
+var stun_star_nodes: Array[ColorRect] = []
 
 # Gate Attack Charge & Interruption tracking
 var is_charging_gate_attack: bool = false
@@ -65,8 +74,13 @@ func setup_monster_stats() -> void:
 	current_health = max_health
 	current_attack = data.base_attack * (data.apex_attack_multiplier if is_apex else 1.0)
 	
-	if is_apex and data.apex_gate_attack:
-		gate_attack_timer = data.apex_gate_attack.trigger_interval
+	current_stun_threshold = data.stun_threshold * (data.apex_stun_threshold_mult if is_apex else 1.0)
+	current_stun_buildup = 0.0
+	
+	if is_apex:
+		if data.apex_gate_attack:
+			gate_attack_timer = data.apex_gate_attack.trigger_interval
+		roar_summon_timer = 7.0 # First summon roar shortly after appearing
 		
 	unlocked_specials.clear()
 	for attack in data.special_attacks:
@@ -81,11 +95,11 @@ func setup_visuals() -> void:
 	if data.texture_idle:
 		sprite.texture = data.texture_idle
 		sprite.centered = true
-		sprite.position.y = -data.texture_idle.get_height() * 0.5
+		sprite.position.y = -float(data.texture_idle.get_height()) * 0.5
 		
 	if highlight_marker and data.texture_idle:
 		highlight_marker.visible = false
-		highlight_marker.position = Vector2(-24.0, -data.texture_idle.get_height() - 65.0)
+		highlight_marker.position = Vector2(-24.0, -float(data.texture_idle.get_height()) - 65.0)
 		
 	if role == Role.APEX:
 		scale = Vector2(data.apex_scale_multiplier, data.apex_scale_multiplier)
@@ -106,13 +120,16 @@ func _physics_process(delta: float) -> void:
 	if current_state == State.DEAD or not data:
 		return
 		
-	# Handle STUNNED state countdown cleanly
 	if current_state == State.STUNNED:
 		stun_timer -= delta
+		update_stun_stars_orbit()
 		if stun_timer <= 0.0:
 			exit_stun()
 		position.x = clamp_x_to_arena(position.x)
 		return
+		
+	if current_stun_buildup > 0.0:
+		current_stun_buildup = max(0.0, current_stun_buildup - data.stun_decay_per_second * delta)
 		
 	if attack_timer > 0.0:
 		attack_timer -= delta
@@ -122,16 +139,25 @@ func _physics_process(delta: float) -> void:
 		if special_cooldowns[special] > 0.0:
 			special_cooldowns[special] -= delta
 			
-	if role == Role.APEX and data.apex_gate_attack and current_state != State.ACTING:
-		if gate_attack_timer > 0.0:
+	if role == Role.APEX and current_state != State.ACTING:
+		if data.apex_gate_attack and gate_attack_timer > 0.0:
 			gate_attack_timer -= delta
+		# Roar timer ONLY counts down once minions are dead and Apex is alone again!
+		if get_tree().get_nodes_in_group("monsters").size() <= 1 and roar_summon_timer > 0.0:
+			roar_summon_timer -= delta
 			
 	if current_state == State.IDLE_WALK:
-		if role == Role.APEX and data.apex_gate_attack and gate_attack_timer <= 0.0:
+		if role == Role.APEX:
 			var gate: GuildGate = get_tree().get_first_node_in_group("guild_gate") as GuildGate
-			if is_instance_valid(gate) and not gate.is_destroyed:
+			# Priority 1: Gate Attack
+			if data.apex_gate_attack and gate_attack_timer <= 0.0 and is_instance_valid(gate) and not gate.is_destroyed:
 				gate_attack_timer = data.apex_gate_attack.trigger_interval
 				data.apex_gate_attack.execute(self)
+				return
+			# Priority 2: Roar to summon 2 reinforcements when alone
+			if roar_summon_timer <= 0.0 and get_tree().get_nodes_in_group("monsters").size() <= 1:
+				roar_summon_timer = APEX_ROAR_INTERVAL
+				perform_roar_summon()
 				return
 				
 		handle_role_ai(delta)
@@ -139,8 +165,77 @@ func _physics_process(delta: float) -> void:
 	position.x = clamp_x_to_arena(position.x)
 
 # ==============================================================================
-# GATE ATTACK CHARGE, INTERRUPTION & GUARANTEED STUN
+# APEX ROAR & REINFORCEMENT SUMMON
 # ==============================================================================
+
+func perform_roar_summon() -> void:
+	current_state = State.ACTING
+	stop_walking_animation()
+	var f_scale: float = get_facing_scale_x()
+	
+	# 1. Deep crouch inhale
+	var tween_in: Tween = create_tween().set_parallel(true)
+	tween_in.tween_property(visual_root, "scale", Vector2(1.25 * f_scale, 0.75), 0.2)
+	await tween_in.finished
+	
+	if current_state != State.ACTING:
+		return
+		
+	# 2. Mighty Roar! Stretch up, flash & summon 2 allies!
+	var sprite_height: float = float(data.texture_idle.get_height()) if data.texture_idle else 250.0
+	EventBus.damage_text_requested.emit(global_position + Vector2(0.0, -sprite_height * scale.y * 0.95), {
+		"custom_text": "ROAR!!",
+		"effectiveness": "gate_damage"
+	})
+	EventBus.camera_shake_requested.emit(10.0, 0.35)
+	EventBus.boss_roar_summon_requested.emit(self, 2)
+	
+	var tween_roar: Tween = create_tween().set_parallel(true)
+	sprite.modulate = Color(2.5, 1.0, 2.5)
+	tween_roar.tween_property(sprite, "modulate", Color(1.0, 1.0, 1.0), 0.45)
+	tween_roar.tween_property(visual_root, "scale", Vector2(0.88 * f_scale, 1.25), 0.15)
+	tween_roar.tween_property(visual_root, "rotation_degrees", 14.0 * -facing_direction, 0.15)
+	
+	var shake: Tween = create_tween().set_loops(6)
+	shake.tween_property(visual_root, "position:x", 5.0, 0.04)
+	shake.tween_property(visual_root, "position:x", -5.0, 0.04)
+	
+	await shake.finished
+	if current_state != State.ACTING:
+		return
+		
+	# 3. Recover
+	visual_root.position.x = 0.0
+	var tween_rec: Tween = create_tween().set_parallel(true)
+	tween_rec.tween_property(visual_root, "scale", Vector2(1.0 * f_scale, 1.0), 0.2)
+	tween_rec.tween_property(visual_root, "rotation_degrees", 0.0, 0.2)
+	await tween_rec.finished
+	
+	if current_state == State.ACTING:
+		current_state = State.IDLE_WALK
+		start_walking_animation()
+
+# ==============================================================================
+# BLUNT STUN GAUGE, GATE ATTACK INTERRUPTION & DIZZY STARS
+# ==============================================================================
+
+func trigger_blunt_stun() -> void:
+	current_stun_buildup = 0.0
+	current_stun_threshold *= data.stun_resistance_growth
+	
+	if is_charging_gate_attack:
+		is_charging_gate_attack = false
+		active_gate_attack = null
+		EventBus.boss_warning_changed.emit(self, false)
+		
+	var sprite_height: float = float(data.texture_idle.get_height()) if data.texture_idle else 250.0
+	var spawn_pos: Vector2 = global_position + Vector2(0.0, -sprite_height * scale.y * 0.95)
+	EventBus.damage_text_requested.emit(spawn_pos, {
+		"custom_text": "STUNNED!",
+		"effectiveness": "stunned"
+	})
+	EventBus.camera_shake_requested.emit(10.0, 0.18)
+	enter_stun(data.stun_duration)
 
 func start_gate_charge(attack: GateAttackData) -> void:
 	active_gate_attack = attack
@@ -159,8 +254,7 @@ func trigger_gate_attack_interrupt() -> void:
 	charge_was_interrupted = true
 	EventBus.boss_warning_changed.emit(self, false)
 	
-	# Spawn bright cyan "INTERRUPTED!" banner above the monster
-	var sprite_height: float = data.texture_idle.get_height() if data.texture_idle else 250.0
+	var sprite_height: float = float(data.texture_idle.get_height()) if data.texture_idle else 250.0
 	var spawn_pos: Vector2 = global_position + Vector2(0.0, -sprite_height * scale.y * 0.95)
 	EventBus.damage_text_requested.emit(spawn_pos, {
 		"custom_text": "INTERRUPTED!",
@@ -181,11 +275,11 @@ func enter_stun(duration: float) -> void:
 	stun_timer = max(stun_timer, duration)
 	is_invincible = false
 	stop_walking_animation()
+	spawn_stun_stars()
 	
 	if stun_tween and stun_tween.is_valid():
 		stun_tween.kill()
 		
-	# Swap to stunned sprite (or fall back to hurt sprite)
 	if data.texture_stunned:
 		sprite.texture = data.texture_stunned
 	elif data.texture_hit:
@@ -196,7 +290,6 @@ func enter_stun(duration: float) -> void:
 	visual_root.position.y = 0.0
 	sprite.modulate = Color(1.0, 1.0, 1.0)
 	
-	# Initial heavy stagger backward + slumped dizzy sway loop!
 	stun_tween = create_tween()
 	stun_tween.tween_property(visual_root, "scale", Vector2(1.2 * f_scale, 0.8), 0.12)
 	stun_tween.parallel().tween_property(visual_root, "rotation_degrees", 16.0 * -facing_direction, 0.12)
@@ -214,7 +307,8 @@ func exit_stun() -> void:
 		return
 	if stun_tween and stun_tween.is_valid():
 		stun_tween.kill()
-		
+	clear_stun_stars()
+	
 	var f_scale: float = get_facing_scale_x()
 	visual_root.rotation_degrees = 0.0
 	visual_root.scale = Vector2(f_scale, 1.0)
@@ -224,6 +318,38 @@ func exit_stun() -> void:
 		
 	current_state = State.IDLE_WALK
 	start_walking_animation()
+
+func spawn_stun_stars() -> void:
+	clear_stun_stars()
+	var head_height: float = -float(data.texture_idle.get_height()) if data.texture_idle else -250.0
+	stun_stars_root = Node2D.new()
+	stun_stars_root.position = Vector2(0.0, head_height - 25.0)
+	stun_stars_root.z_index = 5
+	add_child(stun_stars_root)
+	
+	for i in range(3):
+		var star := ColorRect.new()
+		star.color = Color("#fde047")
+		star.size = Vector2(16.0, 16.0)
+		star.pivot_offset = Vector2(8.0, 8.0)
+		star.rotation_degrees = 45.0
+		stun_stars_root.add_child(star)
+		stun_star_nodes.append(star)
+
+func update_stun_stars_orbit() -> void:
+	if not is_instance_valid(stun_stars_root):
+		return
+	var base_time: float = Time.get_ticks_msec() * 0.006
+	for i in range(stun_star_nodes.size()):
+		if is_instance_valid(stun_star_nodes[i]):
+			var angle: float = base_time + (i * TAU / 3.0)
+			stun_star_nodes[i].position = Vector2(cos(angle) * 52.0 - 8.0, sin(angle) * 15.0 - 8.0)
+
+func clear_stun_stars() -> void:
+	stun_star_nodes.clear()
+	if is_instance_valid(stun_stars_root):
+		stun_stars_root.queue_free()
+		stun_stars_root = null
 
 # ==============================================================================
 # ROLE-BASED AI LOGIC
@@ -373,7 +499,7 @@ func perform_basic_attack(target_node: Node2D) -> void:
 		current_state = State.IDLE_WALK
 
 # ==============================================================================
-# RECEIVING DAMAGE, CHARGE THRESHOLD & DEATH
+# RECEIVING DAMAGE, STUN GAUGE & DEATH
 # ==============================================================================
 
 func receive_hit(damage_info: Dictionary, knockback_force: float = 0.0, attacker_global_x: float = 0.0) -> void:
@@ -384,7 +510,7 @@ func receive_hit(damage_info: Dictionary, knockback_force: float = 0.0, attacker
 	current_health = max(0.0, current_health - total_damage)
 	health_changed.emit(current_health, max_health)
 	
-	var sprite_height: float = data.texture_idle.get_height() if data.texture_idle else 250.0
+	var sprite_height: float = float(data.texture_idle.get_height()) if data.texture_idle else 250.0
 	var spawn_pos: Vector2 = global_position + Vector2(0.0, -sprite_height * scale.y * 0.75)
 	EventBus.damage_text_requested.emit(spawn_pos, damage_info)
 	
@@ -393,14 +519,19 @@ func receive_hit(damage_info: Dictionary, knockback_force: float = 0.0, attacker
 		die()
 		return
 		
-	# INTERRUPT CHECK: Accumulate damage if charging a Gate Attack!
 	if is_charging_gate_attack and active_gate_attack:
 		charge_damage_accumulated += total_damage
 		if charge_damage_accumulated >= active_gate_attack.damage_threshold_to_interrupt:
 			trigger_gate_attack_interrupt()
 			return
+			
+	var stun_dmg: float = damage_info.get("stun", 0.0)
+	if stun_dmg > 0.0 and current_state != State.STUNNED and current_state != State.ACTING and not is_charging_gate_attack:
+		current_stun_buildup += stun_dmg
+		if current_stun_buildup >= current_stun_threshold:
+			trigger_blunt_stun()
+			return
 		
-	# SUPER ARMOR / STUNNED STATE: Flash white, ignore knockback interruptions
 	if current_state == State.ACTING or current_state == State.STUNNED:
 		sprite.modulate = Color(3.0, 3.0, 3.0)
 		var flash_tween: Tween = create_tween()
@@ -437,6 +568,7 @@ func die() -> void:
 	is_invincible = false
 	is_charging_gate_attack = false
 	active_gate_attack = null
+	clear_stun_stars()
 	set_highlight(false)
 	EventBus.boss_warning_changed.emit(self, false)
 	remove_from_group("monsters")

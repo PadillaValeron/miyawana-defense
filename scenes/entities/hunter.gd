@@ -6,19 +6,20 @@ enum FaceState { IDLE, HIT, DEAD }
 enum CommandState { OFFENSIVE, RETREAT, FOCUS }
 
 @export var data: HunterData
-@export var guard_leash_range: float = 220.0
+@export var guard_leash_range: float = 1000.0
 
 @onready var visual_root: Node2D = $VisualRoot
 @onready var sprite: Sprite2D = $VisualRoot/CharacterSprite
 
-# Combat runtime variables
 var current_health: float = 100.0
 var equipped_weapon: WeaponData = null
+var bonus_defense: float = 0.0
+var damage_reduction_percent: float = 0.0
+
 var current_state: State = State.IDLE_WALK
 var current_command: CommandState = CommandState.OFFENSIVE
 var facing_direction: int = 1
 
-# AI & Combat Targeting
 var current_target: Node2D = null
 var focus_target: Node2D = null
 var attack_timer: float = 0.0
@@ -38,7 +39,7 @@ func _ready() -> void:
 		equipped_weapon = data.default_weapon
 		
 	range_variance = randf_range(-22.0, 22.0)
-	gate_x_offset = randf_range(0.0, 50.0) # Staggered formation in front of the Gate
+	gate_x_offset = randf_range(0.0, 50.0)
 	position.y += randf_range(-20.0, 20.0)
 	
 	update_facing_visuals()
@@ -48,7 +49,14 @@ func _ready() -> void:
 func equip_weapon(new_weapon: WeaponData) -> void:
 	equipped_weapon = new_weapon
 
-## Dynamic left boundary: strictly 35px in front of the Guild Gate wall
+func get_total_defense() -> float:
+	var total: float = bonus_defense
+	if data:
+		total += data.base_defense
+	if equipped_weapon:
+		total += equipped_weapon.defense_bonus
+	return total
+
 func get_left_arena_limit() -> float:
 	var gate: GuildGate = get_tree().get_first_node_in_group("guild_gate") as GuildGate
 	if is_instance_valid(gate):
@@ -73,7 +81,6 @@ func _physics_process(delta: float) -> void:
 				if current_health >= data.max_health:
 					revive()
 					
-	# HARD WALL CLAMP: Guarantees no knockback, dash, or spin ever clips past the Gate!
 	position.x = clamp_x_to_arena(position.x)
 
 # ==============================================================================
@@ -227,19 +234,33 @@ func order_focus(target: Node2D) -> void:
 func can_use_active_skill() -> bool:
 	return current_state == State.IDLE_WALK and skill_cooldown_timer <= 0.0 and data != null and data.active_skill != null
 
-func prepare_active_skill() -> void:
+func prepare_active_skill(consume_cooldown_now: bool = true) -> void:
 	current_state = State.ACTING
 	stop_walking_animation()
-	skill_cooldown_timer = data.active_skill.cooldown
+	if consume_cooldown_now and data and data.active_skill:
+		skill_cooldown_timer = data.active_skill.cooldown
 
-func execute_prepared_skill() -> void:
+func start_skill_cooldown() -> void:
 	if data and data.active_skill:
-		data.active_skill.execute(self)
+		skill_cooldown_timer = data.active_skill.cooldown
+
+## Safely restores hunter if a targeted skill was canceled before picking a monster
+func cancel_prepared_skill() -> void:
+	if current_state == State.ACTING:
+		current_state = State.IDLE_WALK
+		start_walking_animation()
+
+func execute_prepared_skill(target_node: Node2D = null) -> void:
+	if data and data.active_skill:
+		if data.active_skill.requires_target_selection:
+			data.active_skill.execute_targeted(self, target_node)
+		else:
+			data.active_skill.execute(self)
 
 func use_active_skill() -> bool:
 	if not can_use_active_skill():
 		return false
-	prepare_active_skill()
+	prepare_active_skill(true)
 	execute_prepared_skill()
 	return true
 
@@ -299,7 +320,7 @@ func play_ranged_bow_attack() -> void:
 		var arrow: Projectile = equipped_weapon.projectile_scene.instantiate()
 		get_tree().current_scene.add_child(arrow)
 		
-		var spawn_height: float = -sprite.texture.get_height() * 0.55 if sprite.texture else -180.0
+		var spawn_height: float = -float(sprite.texture.get_height()) * 0.55 if sprite.texture else -180.0
 		var hand_pos: Vector2 = global_position + Vector2(25.0 * facing_direction, spawn_height)
 		arrow.launch(hand_pos, current_target, dmg_info, 8.0, global_position.x)
 		
@@ -381,13 +402,16 @@ func resume_walking_animation_if_needed() -> void:
 		start_walking_animation()
 
 # ==============================================================================
-# DAMAGE RECEPTIONS (CLAMPED TO ARENA WALLS)
+# DAMAGE RECEPTIONS (DEFENSE FORMULA + WALL CLAMP)
 # ==============================================================================
 
 func receive_hit(damage: float, knockback_force: float = 0.0, attacker_global_x: float = 0.0, is_launch: bool = false, launch_height: float = 120.0) -> void:
 	if current_state == State.FAINTED or current_state == State.LAUNCHED:
 		return
-	current_health = max(0.0, current_health - damage)
+		
+	var final_damage: float = DamageCalculator.calculate_damage_to_hunter(damage, self)
+	current_health = max(0.0, current_health - final_damage)
+	
 	if current_health <= 0.0:
 		faint()
 		return
@@ -439,7 +463,6 @@ func play_knockback_reaction(force: float, push_direction: float) -> void:
 	tween.parallel().tween_property(visual_root, "scale:y", 1.2, 0.1)
 	tween.parallel().tween_property(visual_root, "rotation_degrees", lean_angle, 0.1)
 	
-	# Clamped knockback target! Never goes past Gate wall
 	var target_x: float = clamp_x_to_arena(position.x + (push_direction * force))
 	tween.parallel().tween_property(self, "position:x", target_x, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_property(visual_root, "scale:y", 1.0, 0.15)
@@ -469,7 +492,6 @@ func play_launch_reaction(distance: float, height: float, push_direction: float)
 	tween_y.tween_property(visual_root, "position:y", 0.0, air_time * 0.48).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	
 	var tween_flight: Tween = create_tween().set_parallel(true)
-	# Clamp airborne impact against the wall!
 	var impact_x: float = clamp_x_to_arena(position.x + (push_direction * flight_distance))
 	tween_flight.tween_property(self, "position:x", impact_x, air_time).set_trans(Tween.TRANS_LINEAR)
 	var total_tumble: float = 450.0 * push_direction
@@ -481,7 +503,6 @@ func play_launch_reaction(distance: float, height: float, push_direction: float)
 	set_face(FaceState.DEAD)
 	
 	var tween_skid: Tween = create_tween().set_parallel(true)
-	# Clamp ground skid against the wall!
 	var final_x: float = clamp_x_to_arena(position.x + (push_direction * skid_distance))
 	tween_skid.tween_property(self, "position:x", final_x, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween_skid.tween_property(sprite, "position:y", original_sprite_y, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -506,6 +527,7 @@ func faint() -> void:
 	set_face(FaceState.DEAD)
 	current_target = null
 	stop_walking_animation()
+	visual_root.position.y = 0.0
 	var tween = create_tween()
 	tween.tween_property(visual_root, "rotation_degrees", -90.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_property(visual_root, "rotation_degrees", -84.0, 0.08)
@@ -520,7 +542,3 @@ func revive() -> void:
 	current_state = State.IDLE_WALK
 	current_target = null
 	start_walking_animation()
-
-# ==============================================================================
-# DEBUG / KEYBOARD TESTING
-# ==============================================================================

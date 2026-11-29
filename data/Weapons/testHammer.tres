@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://cgm6x0c7sg1ya"]
+
+[ext_resource type="Script" uid="uid://cxahtyp6q4nu2" path="res://scripts/resources/WeaponData.gd" id="1_c1217"]
+
+[resource]
+script = ExtResource("1_c1217")
+id = "TestHammer"
+weapon_name = "Hammer"
+category = 2
+damage_type = 1
+attack_power = 55.0
+defense_bonus = 45.0
+stun_power = 38.0
+metadata/_custom_type_script = "uid://cxahtyp6q4nu2"

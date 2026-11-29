@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="HunterData" format=3 uid="uid://dn8lfa3arl7b3"]
+
+[ext_resource type="Script" uid="uid://cjnf5g8cg8mr2" path="res://scripts/resources/Skills/ArrowRainSkill.gd" id="1_0lpov"]
+[ext_resource type="Resource" uid="uid://b4mdwsy273om6" path="res://data/Weapons/TestBow.tres" id="1_3idmd"]
+[ext_resource type="Script" uid="uid://dvqp42tfbonxq" path="res://scripts/resources/HunterData.gd" id="1_4mpno"]
+[ext_resource type="Texture2D" uid="uid://bbdru83ktu0a1" path="res://assets/sprites/hunters/Test_Bow/Bow_faint.png" id="3_0lpov"]
+[ext_resource type="Texture2D" uid="uid://dggml5ghkeqay" path="res://assets/sprites/hunters/Test_Bow/Bow_hurt.png" id="4_s1ylf"]
+[ext_resource type="Texture2D" uid="uid://b6eenfn2fb6ji" path="res://assets/sprites/hunters/Test_Bow/Bow_idle.png" id="5_orsp8"]
+
+[sub_resource type="Resource" id="Resource_wygke"]
+script = ExtResource("1_0lpov")
+base_damage_multiplier = 1.0
+requires_target_selection = true
+metadata/_custom_type_script = "uid://cjnf5g8cg8mr2"
+
+[resource]
+script = ExtResource("1_4mpno")
+max_health = 110.0
+base_attack = 15.0
+base_defense = 0.0
+move_speed = 400.0
+min_attack_range = 500.0
+max_attack_range = 800.0
+attack_cooldown = 1.15
+default_weapon = ExtResource("1_3idmd")
+texture_idle = ExtResource("5_orsp8")
+texture_hit = ExtResource("4_s1ylf")
+texture_dead = ExtResource("3_0lpov")
+active_skill = SubResource("Resource_wygke")
+metadata/_custom_type_script = "uid://dvqp42tfbonxq"
