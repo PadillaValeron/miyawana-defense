@@ -5,6 +5,8 @@ enum UIState { IDLE, PICK_HUNTER, PICK_MONSTER, CINEMATIC, GAME_OVER }
 enum PendingOrder { NONE, OFFENSE, RETREAT, TARGET, SKILL_TARGET }
 
 @onready var camera: Camera2D = $Camera2D
+@onready var ui_root: Control = $HUD/UIRoot
+@onready var loot_chest_hud: LootChestHUD = get_node_or_null("HUD/UIRoot/LootChestHUD")
 
 @export_group("Arena & Spawning")
 @export var lane_total_width: float = 3000.0
@@ -15,6 +17,7 @@ enum PendingOrder { NONE, OFFENSE, RETREAT, TARGET, SKILL_TARGET }
 @export_group("UI Prefabs")
 @export var monster_card_scene: PackedScene
 @export var floating_text_scene: PackedScene
+@export var loot_drop_scene: PackedScene
 
 # World & Spawner nodes
 @onready var world_dark_overlay: ColorRect = $WorldDarkOverlay
@@ -41,6 +44,8 @@ enum PendingOrder { NONE, OFFENSE, RETREAT, TARGET, SKILL_TARGET }
 @onready var btn_retry: Button = get_node_or_null("HUD/UIRoot/DefeatPanel/VBoxContainer/BtnRetry")
 @onready var victory_panel: Panel = get_node_or_null("HUD/UIRoot/VictoryPanel")
 @onready var btn_play_again: Button = get_node_or_null("HUD/UIRoot/VictoryPanel/VBoxContainer/BtnPlayAgain")
+@onready var btn_defeat_village: Button = get_node_or_null("HUD/UIRoot/DefeatPanel/VBoxContainer/BtnReturnVillage")
+@onready var btn_victory_village: Button = get_node_or_null("HUD/UIRoot/VictoryPanel/VBoxContainer/BtnReturnVillage")
 @onready var boss_warning_indicator: Panel = get_node_or_null("HUD/UIRoot/BossWarningIndicator")
 @onready var boss_warning_label: Label = get_node_or_null("HUD/UIRoot/BossWarningIndicator/WarningLabel")
 
@@ -90,6 +95,12 @@ func _ready() -> void:
 		if node is Hunter:
 			active_hunters.append(node)
 			
+	for h in active_hunters:
+		if h.data:
+			var equipped: WeaponData = GameManager.get_equipped_weapon_for_hunter(h.data.id)
+			if equipped:
+				h.equip_weapon(equipped)
+	
 	for node in get_tree().get_nodes_in_group("monsters"):
 		if node is Monster:
 			register_monster(node)
@@ -104,6 +115,8 @@ func _ready() -> void:
 	if victory_panel: victory_panel.visible = false
 	if btn_retry: btn_retry.pressed.connect(_on_retry_pressed)
 	if btn_play_again: btn_play_again.pressed.connect(_on_retry_pressed)
+	if btn_defeat_village: btn_defeat_village.pressed.connect(_on_return_to_village_pressed)
+	if btn_victory_village: btn_victory_village.pressed.connect(_on_return_to_village_pressed)
 	if boss_warning_indicator: boss_warning_indicator.visible = false
 	if wave_banner: wave_banner.visible = false
 			
@@ -127,6 +140,7 @@ func _ready() -> void:
 	EventBus.damage_text_requested.connect(_on_damage_text_requested)
 	EventBus.camera_shake_requested.connect(_on_camera_shake_requested)
 	EventBus.boss_warning_changed.connect(_on_boss_warning_changed)
+	EventBus.loot_dropped.connect(_on_loot_dropped)
 	
 	reset_ui_to_idle()
 	var half_width: float = get_half_visible_world_width()
@@ -141,6 +155,8 @@ func _ready() -> void:
 		wave_manager.mission_victory.connect(_on_mission_victory)
 		if btn_skip_prep:
 			btn_skip_prep.pressed.connect(_on_btn_skip_prep_pressed)
+		if GameManager.selected_mission != null:
+			wave_manager.mission_data = GameManager.selected_mission
 		wave_manager.start_mission(self)
 
 func _physics_process(_delta: float) -> void:
@@ -218,9 +234,18 @@ func _on_wave_banner_announced(text: String, duration: float) -> void:
 func _on_mission_victory() -> void:
 	if camera_focus_tween and camera_focus_tween.is_valid():
 		camera_focus_tween.kill()
+		
+	# Grant Quest Completion Rewards separately from dropped monster loot!
+	var active_mission: MissionData = wave_manager.mission_data if wave_manager else GameManager.selected_mission
+	if active_mission:
+		GameManager.mark_mission_completed(active_mission)
+		if victory_panel and victory_panel.has_node("VBoxContainer/Label"):
+			var v_lbl: Label = victory_panel.get_node("VBoxContainer/Label")
+			v_lbl.text = "VICTORY! QUEST CLEARED!\nReward: +%d Zenny | +%d Neko Acorns" % [active_mission.reward_zenny, active_mission.reward_acorns]
+			
+	flush_pending_loot_and_save()
 	reset_ui_to_idle()
 	ui_state = UIState.GAME_OVER
-	Engine.time_scale = 0.0
 	if wave_banner: wave_banner.visible = false
 	if victory_panel: victory_panel.visible = true
 
@@ -326,6 +351,83 @@ func end_boss_massive_cinematic(boss: Monster, gate: GuildGate) -> void:
 		camera_focus_tween.tween_property(camera, "position", Vector2(return_x, boss_cam_saved_pos.y), 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		camera_focus_tween.tween_property(camera, "zoom", boss_cam_saved_zoom, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
+func play_boss_victory_cinematic(boss: Monster) -> void:
+	reset_ui_to_idle()
+	ui_state = UIState.CINEMATIC
+	is_dragging_camera = false
+	if camera_focus_tween and camera_focus_tween.is_valid():
+		camera_focus_tween.kill()
+		
+	var saved_cam_y: float = camera.position.y
+	
+	# 1. FREEZE WORLD & SOFT KIRBY WHITEOUT (leaving Apex in spotlight!)
+	Engine.time_scale = 0.0
+	input_blocker.visible = true
+	top_left_hud.modulate = DIMMED_COLOR
+	top_right_hud.modulate = DIMMED_COLOR
+	bottom_left_hud.modulate = DIMMED_COLOR
+	bottom_right_hud.modulate = DIMMED_COLOR
+	
+	# Tint WorldDarkOverlay into a soft, non-blinding bright mist
+	world_dark_overlay.color = Color(0.92, 0.94, 1.0, 0.78)
+	world_dark_overlay.modulate.a = 0.0
+	world_dark_overlay.visible = true
+	
+	var half_h: float = float(boss.data.texture_idle.get_height()) * 0.5 * boss.scale.y if (is_instance_valid(boss) and boss.data and boss.data.texture_idle) else 200.0
+	var boss_pos: Vector2 = boss.global_position - Vector2(0.0, half_h) if is_instance_valid(boss) else camera.position
+	
+	var tween_in: Tween = create_tween().set_parallel(true)
+	tween_in.set_ignore_time_scale(true)
+	tween_in.tween_property(world_dark_overlay, "modulate:a", 1.0, 0.25)
+	tween_in.tween_property(camera, "position", boss_pos, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween_in.tween_property(camera, "zoom", Vector2(0.75, 0.75), 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	
+	# 2. WAIT FOR APEX TO SHAKE & EXPLODE (drops Apex Core!)
+	if is_instance_valid(boss) and boss.is_inside_tree():
+		await boss.boss_exploded
+	else:
+		await get_tree().create_timer(1.2, true, false, true).timeout
+		
+	# 3. BRIEF FULL WHITE FLASH -> TELEPORT & HEAL HUNTERS BEHIND THE CURTAIN!
+	var flash_tween: Tween = create_tween()
+	flash_tween.set_ignore_time_scale(true)
+	flash_tween.tween_property(world_dark_overlay, "color", Color(1.0, 1.0, 1.0, 0.96), 0.12)
+	await flash_tween.finished
+	
+	# Reset and celebrate WHILE world is still at 0.0 (kills all old tweens before time resumes!)
+	for i in range(active_hunters.size()):
+		if is_instance_valid(active_hunters[i]):
+			active_hunters[i].celebrate_victory(240.0 + (i * 95.0))
+			
+	Engine.time_scale = 1.0
+	camera.zoom = Vector2(0.5, 0.5)
+	camera.position = Vector2(get_half_visible_world_width(), saved_cam_y)
+	
+	
+	var start_spot_x: float = 240.0
+	for i in range(active_hunters.size()):
+		if is_instance_valid(active_hunters[i]):
+			active_hunters[i].celebrate_victory(start_spot_x + (i * 95.0))
+			
+	# Restore HUD colors so player sees the Loot Chest clearly!
+	top_left_hud.modulate = BRIGHT_COLOR
+	top_right_hud.modulate = BRIGHT_COLOR
+	bottom_left_hud.modulate = DIMMED_COLOR
+	bottom_right_hud.modulate = DIMMED_COLOR
+	
+	# 4. FADE OUT WHITE CURTAIN -> WATCH HUNTERS CHEER & APEX CORE FLY INTO CHEST!
+	var fade_out: Tween = create_tween()
+	fade_out.set_ignore_time_scale(true)
+	fade_out.tween_property(world_dark_overlay, "modulate:a", 0.0, 0.45)
+	await fade_out.finished
+	
+	world_dark_overlay.visible = false
+	world_dark_overlay.color = Color(0.0, 0.0, 0.0, 0.70) # Restore dark color for future runs
+	world_dark_overlay.modulate.a = 1.0
+	
+	# Wait 1.6s so you watch the Apex Core & Zenny land cleanly inside the Chest!
+	await get_tree().create_timer(1.6, true, false, true).timeout
+
 # ==============================================================================
 # GUILD GATE HUD & DEFEAT LOGIC
 # ==============================================================================
@@ -355,6 +457,9 @@ func _on_retry_pressed() -> void:
 	Engine.time_scale = 1.0
 	get_tree().reload_current_scene()
 
+func _on_return_to_village_pressed() -> void:
+	Engine.time_scale = 1.0
+	get_tree().change_scene_to_file("res://scenes/village/Village.tscn")
 # ==============================================================================
 # MONSTER SPAWNING SYSTEM
 # ==============================================================================
@@ -862,3 +967,20 @@ func _on_camera_shake_requested(intensity: float, duration: float) -> void:
 		var rand_offset := Vector2(randf_range(-intensity, intensity), randf_range(-intensity, intensity))
 		shake_tween.tween_property(camera, "offset", rand_offset, 0.04)
 	shake_tween.tween_property(camera, "offset", Vector2.ZERO, 0.04)
+
+func _on_loot_dropped(world_pos: Vector2, loot_items: Array[Dictionary]) -> void:
+	if not loot_drop_scene:
+		for item in loot_items:
+			LootDrop.deposit_directly_to_manager(item)
+		return
+	for item in loot_items:
+		var drop: LootDrop = loot_drop_scene.instantiate()
+		add_child(drop)
+		var spawn_start: Vector2 = world_pos + Vector2(0.0, -90.0)
+		drop.setup_and_drop(spawn_start, world_pos.y, item, loot_chest_hud, ui_root)
+
+func flush_pending_loot_and_save() -> void:
+	for node in get_tree().get_nodes_in_group("pending_loot"):
+		if node is LootDrop and is_instance_valid(node):
+			node.collect_now()
+	GameManager.save_game()

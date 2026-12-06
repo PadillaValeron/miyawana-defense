@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://8s2puijwlx8c"]
+
+[ext_resource type="Script" uid="uid://dff8resy1lnf3" path="res://scenes/entities/LootDrop.gd" id="1_a54hv"]
+
+[node name="LootDrop" type="Node2D" unique_id=406063698 groups=["pending_loot"]]
+script = ExtResource("1_a54hv")
+
+[node name="IconSprite" type="Sprite2D" parent="." unique_id=761539717]
+
+[node name="FallbackShape" type="ColorRect" parent="." unique_id=1829750786]
+offset_left = -14.0
+offset_top = -14.0
+offset_right = 14.0
+offset_bottom = 14.0
+pivot_offset = Vector2(14, 14)

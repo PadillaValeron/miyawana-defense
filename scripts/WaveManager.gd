@@ -172,19 +172,19 @@ func _on_boss_roar_summon_requested(_boss: Node2D, count: int) -> void:
 		if entry and entry.monster_data:
 			arena.spawn_monster(entry.monster_data, entry.role, true)
 
-func _on_apex_died(_boss: Monster) -> void:
+func _on_apex_died(boss: Monster) -> void:
 	if current_phase == Phase.VICTORY:
 		return
 	current_phase = Phase.VICTORY
 	
-	Engine.time_scale = 0.35
-	
+	# Auto-slay any remaining summoned minions cleanly
 	for m in get_tree().get_nodes_in_group("monsters"):
-		if m is Monster and is_instance_valid(m) and m != _boss:
+		if m is Monster and is_instance_valid(m) and m != boss:
 			m.die()
 			
-	await get_tree().create_timer(1.0, true, false, true).timeout
-	Engine.time_scale = 1.0
+	if is_instance_valid(arena):
+		await arena.play_boss_victory_cinematic(boss)
+		
 	mission_victory.emit()
 
 # ==============================================================================

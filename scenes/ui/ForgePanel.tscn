@@ -1,0 +1,166 @@
+[gd_scene format=3 uid="uid://o23pw4mxw622"]
+
+[ext_resource type="Script" uid="uid://cl4bbvcx2ww1e" path="res://scenes/ui/ForgePanel.gd" id="1_qy6en"]
+
+[node name="ForgePanel" type="Control" unique_id=1464253638]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_qy6en")
+
+[node name="Backdrop" type="ColorRect" parent="." unique_id=1680551096]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6666667)
+
+[node name="Window" type="PanelContainer" parent="." unique_id=664706316]
+custom_minimum_size = Vector2(980, 600)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -48.5
+offset_right = 20.0
+offset_bottom = 48.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="Window" unique_id=1149173993]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="MainVBox" type="VBoxContainer" parent="Window/Margin" unique_id=990548935]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Window/Margin/MainVBox" unique_id=910797938]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="Window/Margin/MainVBox/Header" unique_id=1684269276]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
+text = "BLACKSMITH FORGE - CRAFT & EQUIP"
+
+[node name="BtnClose" type="Button" parent="Window/Margin/MainVBox/Header" unique_id=220538167]
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+text = "X"
+
+[node name="TabBar" type="HBoxContainer" parent="Window/Margin/MainVBox" unique_id=734361450]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TabAll" type="Button" parent="Window/Margin/MainVBox/TabBar" unique_id=1843485428]
+custom_minimum_size = Vector2(140, 38)
+layout_mode = 2
+text = "ALL"
+
+[node name="TabGS" type="Button" parent="Window/Margin/MainVBox/TabBar" unique_id=1006060930]
+custom_minimum_size = Vector2(140, 38)
+layout_mode = 2
+text = "GREATSWORD"
+
+[node name="TabDB" type="Button" parent="Window/Margin/MainVBox/TabBar" unique_id=191040078]
+custom_minimum_size = Vector2(160, 38)
+layout_mode = 2
+text = "DUAL BLADES"
+
+[node name="TabHammer" type="Button" parent="Window/Margin/MainVBox/TabBar" unique_id=2055731685]
+custom_minimum_size = Vector2(140, 38)
+layout_mode = 2
+text = "HAMMER"
+
+[node name="TabBow" type="Button" parent="Window/Margin/MainVBox/TabBar" unique_id=1083559645]
+custom_minimum_size = Vector2(140, 38)
+layout_mode = 2
+text = "BOW"
+
+[node name="ContentSplit" type="HBoxContainer" parent="Window/Margin/MainVBox" unique_id=577151896]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="ScrollList" type="ScrollContainer" parent="Window/Margin/MainVBox/ContentSplit" unique_id=997250805]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.35
+horizontal_scroll_mode = 0
+
+[node name="ItemGrid" type="GridContainer" parent="Window/Margin/MainVBox/ContentSplit/ScrollList" unique_id=31537006]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 3
+
+[node name="DetailPanel" type="PanelContainer" parent="Window/Margin/MainVBox/ContentSplit" unique_id=302846725]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="DetailMargin" type="MarginContainer" parent="Window/Margin/MainVBox/ContentSplit/DetailPanel" unique_id=463968196]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="DetailVBox" type="VBoxContainer" parent="Window/Margin/MainVBox/ContentSplit/DetailPanel/DetailMargin" unique_id=227424742]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="DetailIcon" type="TextureRect" parent="Window/Margin/MainVBox/ContentSplit/DetailPanel/DetailMargin/DetailVBox" unique_id=1033925105]
+custom_minimum_size = Vector2(128, 128)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DetailTitle" type="Label" parent="Window/Margin/MainVBox/ContentSplit/DetailPanel/DetailMargin/DetailVBox" unique_id=1947435234]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+autowrap_mode = 2
+
+[node name="DetailSubtitle" type="Label" parent="Window/Margin/MainVBox/ContentSplit/DetailPanel/DetailMargin/DetailVBox" unique_id=2009032009]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 2
+
+[node name="DetailBody" type="RichTextLabel" parent="Window/Margin/MainVBox/ContentSplit/DetailPanel/DetailMargin/DetailVBox" unique_id=2014304523]
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="RecipeLabel" type="RichTextLabel" parent="Window/Margin/MainVBox/ContentSplit/DetailPanel/DetailMargin/DetailVBox" unique_id=1478541733]
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="ActionButtons" type="HBoxContainer" parent="Window/Margin/MainVBox/ContentSplit/DetailPanel/DetailMargin/DetailVBox" unique_id=162459851]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BtnCraft" type="Button" parent="Window/Margin/MainVBox/ContentSplit/DetailPanel/DetailMargin/DetailVBox/ActionButtons" unique_id=1734031893]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "CRAFT WEAPON"
+
+[node name="BtnEquip" type="Button" parent="Window/Margin/MainVBox/ContentSplit/DetailPanel/DetailMargin/DetailVBox/ActionButtons" unique_id=1624895825]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "EQUIP"

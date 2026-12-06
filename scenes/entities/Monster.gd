@@ -6,6 +6,7 @@ enum State { IDLE_WALK, ATTACKING, ACTING, STUNNED, DEAD }
 
 signal health_changed(current_hp: float, max_hp: float)
 signal died(monster: Monster)
+signal boss_exploded
 
 @export var data: MonsterData
 @export var role: Role = Role.INVADER
@@ -569,7 +570,6 @@ func die() -> void:
 	is_charging_gate_attack = false
 	active_gate_attack = null
 	clear_stun_stars()
-	set_highlight(false)
 	EventBus.boss_warning_changed.emit(self, false)
 	remove_from_group("monsters")
 	died.emit(self)
@@ -585,25 +585,86 @@ func die() -> void:
 	visual_root.scale = Vector2(f_scale, 1.0)
 	visual_root.rotation_degrees = 0.0
 	
-	var blink_tween: Tween = create_tween().set_loops(7)
-	blink_tween.tween_property(sprite, "modulate", Color(3.5, 3.5, 3.5, 1.0), 0.08)
-	blink_tween.tween_property(sprite, "modulate", Color(1.0, 1.0, 1.0, 0.35), 0.08)
-	
-	var shake_tween: Tween = create_tween().set_loops(14)
-	shake_tween.tween_property(visual_root, "position:x", 4.0, 0.04)
-	shake_tween.tween_property(visual_root, "position:x", -4.0, 0.04)
-	
-	await blink_tween.finished
-	if shake_tween and shake_tween.is_valid():
-		shake_tween.kill()
+	if role == Role.APEX:
+		# Dramatic Kirby-style Boss Explosion (runs cleanly even when world is frozen!)
+		set_highlight(true)
+		var blink_tween: Tween = create_tween().set_loops(10)
+		blink_tween.set_ignore_time_scale(true)
+		blink_tween.tween_property(sprite, "modulate", Color(4.0, 4.0, 4.0, 1.0), 0.07)
+		blink_tween.tween_property(sprite, "modulate", Color(1.0, 0.5, 0.8, 0.5), 0.07)
 		
-	var poof_tween: Tween = create_tween().set_parallel(true)
-	sprite.modulate = Color(4.0, 4.0, 4.0, 1.0)
-	poof_tween.tween_property(visual_root, "scale", Vector2(1.5 * f_scale, 1.5), 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	poof_tween.tween_property(sprite, "modulate", Color(4.0, 4.0, 4.0, 0.0), 0.14)
+		var shake_tween: Tween = create_tween().set_loops(20)
+		shake_tween.set_ignore_time_scale(true)
+		shake_tween.tween_property(visual_root, "position:x", 9.0, 0.035)
+		shake_tween.tween_property(visual_root, "position:x", -9.0, 0.035)
+		
+		await blink_tween.finished
+		if shake_tween and shake_tween.is_valid():
+			shake_tween.kill()
+			
+		# DROP LOOT AT EXACT MOMENT OF EXPLOSION!
+		drop_combat_loot()
+		EventBus.camera_shake_requested.emit(22.0, 0.35)
+		
+		var poof_tween: Tween = create_tween().set_parallel(true)
+		poof_tween.set_ignore_time_scale(true)
+		sprite.modulate = Color(5.0, 5.0, 5.0, 1.0)
+		poof_tween.tween_property(visual_root, "scale", Vector2(2.2 * f_scale, 2.2), 0.25).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		poof_tween.tween_property(sprite, "modulate", Color(5.0, 5.0, 5.0, 0.0), 0.25)
+		await poof_tween.finished
+		
+		boss_exploded.emit()
+		queue_free()
+		return
+		
+	# Standard monster death
+	set_highlight(false)
+	var norm_blink: Tween = create_tween().set_loops(7)
+	norm_blink.tween_property(sprite, "modulate", Color(3.5, 3.5, 3.5, 1.0), 0.08)
+	norm_blink.tween_property(sprite, "modulate", Color(1.0, 1.0, 1.0, 0.35), 0.08)
 	
-	await poof_tween.finished
+	var norm_shake: Tween = create_tween().set_loops(14)
+	norm_shake.tween_property(visual_root, "position:x", 4.0, 0.04)
+	norm_shake.tween_property(visual_root, "position:x", -4.0, 0.04)
+	
+	await norm_blink.finished
+	if norm_shake and norm_shake.is_valid():
+		norm_shake.kill()
+		
+	drop_combat_loot()
+	var norm_poof: Tween = create_tween().set_parallel(true)
+	sprite.modulate = Color(4.0, 4.0, 4.0, 1.0)
+	norm_poof.tween_property(visual_root, "scale", Vector2(1.5 * f_scale, 1.5), 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	norm_poof.tween_property(sprite, "modulate", Color(4.0, 4.0, 4.0, 0.0), 0.14)
+	
+	await norm_poof.finished
 	queue_free()
+
+func drop_combat_loot() -> void:
+	if not data:
+		return
+	var drops: Array[Dictionary] = []
+	
+	# 1. Roll Zenny
+	var zenny_amt: int = randi_range(data.zenny_drop_min, data.zenny_drop_max)
+	if role == Role.APEX:
+		zenny_amt = roundi(float(zenny_amt) * data.apex_zenny_multiplier)
+	if zenny_amt > 0:
+		drops.append({ "type": "zenny", "amount": zenny_amt })
+		
+	# 2. Roll Material Drops
+	for entry in data.material_drops:
+		if not entry or not entry.material:
+			continue
+		if entry.apex_only and role != Role.APEX:
+			continue
+		if randf() <= entry.drop_chance:
+			var qty: int = randi_range(entry.min_amount, entry.max_amount)
+			for i in range(qty):
+				drops.append({ "type": "material", "material": entry.material, "amount": 1 })
+				
+	if not drops.is_empty():
+		EventBus.loot_dropped.emit(global_position, drops)
 
 func get_facing_scale_x() -> float:
 	if not data:

@@ -15,15 +15,10 @@ extends Resource
 @export var basic_knockback: float = 25.0
 
 @export_group("Stun Mechanics (Blunt Gauge)")
-## Damage buildup required to stun this monster
 @export var stun_threshold: float = 100.0
-## How many stun points drain per second passively
 @export var stun_decay_per_second: float = 8.0
-## Seconds the monster stays stunned when threshold is reached
 @export var stun_duration: float = 3.5
-## Multiplier to stun threshold if this monster spawns as APEX
 @export var apex_stun_threshold_mult: float = 1.8
-## Multiplier applied to threshold after each stun (prevents infinite stunlocks)
 @export var stun_resistance_growth: float = 1.35
 
 @export_group("Physical Resistances (Multipliers)")
@@ -37,6 +32,12 @@ extends Resource
 @export var res_thunder: float = 1.0
 @export var res_ice: float = 1.0
 @export var res_dragon: float = 1.0
+
+@export_group("Loot Drops")
+@export var zenny_drop_min: int = 15
+@export var zenny_drop_max: int = 30
+@export var apex_zenny_multiplier: float = 3.5
+@export var material_drops: Array[DropEntry] = []
 
 @export_group("Visuals")
 @export var texture_idle: Texture2D

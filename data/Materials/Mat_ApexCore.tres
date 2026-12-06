@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MaterialData" format=3 uid="uid://f77brj1325u4"]
+
+[ext_resource type="Script" uid="uid://dw5curryqisfl" path="res://scripts/resources/MaterialData.gd" id="1_kom4f"]
+
+[resource]
+script = ExtResource("1_kom4f")
+id = "mat_apex_core"
+material_name = "Apex Core"
+rarity = 3
+sell_value = 120
+metadata/_custom_type_script = "uid://dw5curryqisfl"

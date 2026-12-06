@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://bsnfxhiaushso"]
+
+[ext_resource type="Texture2D" uid="uid://cdxcjxdogwnfk" path="res://assets/sprites/weapons/Dummy/Dummy_db.png" id="1_3q33k"]
+[ext_resource type="Script" uid="uid://cxahtyp6q4nu2" path="res://scripts/resources/WeaponData.gd" id="1_06hdw"]
+
+[resource]
+script = ExtResource("1_06hdw")
+id = "Dummy_DB"
+weapon_name = "Twin Straw Choppers"
+icon = ExtResource("1_3q33k")
+category = 1
+affinity = -15.0
+sharpness = 1
+craft_cost_zenny = 180
+craft_materials = {
+"mat_apex_core": 1,
+"mat_dummy_wood": 4
+}
+metadata/_custom_type_script = "uid://cxahtyp6q4nu2"

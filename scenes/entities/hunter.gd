@@ -1,12 +1,12 @@
 class_name Hunter
 extends Node2D
 
-enum State { IDLE_WALK, ATTACKING, ACTING, LAUNCHED, FAINTED }
+enum State { IDLE_WALK, ATTACKING, ACTING, LAUNCHED, FAINTED, CELEBRATING }
 enum FaceState { IDLE, HIT, DEAD }
 enum CommandState { OFFENSIVE, RETREAT, FOCUS }
 
 @export var data: HunterData
-@export var guard_leash_range: float = 1000.0
+@export var guard_leash_range: float = 1000
 
 @onready var visual_root: Node2D = $VisualRoot
 @onready var sprite: Sprite2D = $VisualRoot/CharacterSprite
@@ -31,9 +31,14 @@ const MAX_ARENA_X: float = 2900.0
 
 var range_variance: float = 0.0
 var gate_x_offset: float = 0.0
+var default_sprite_y: float = 0.0
+
 var walk_tween: Tween
+var celebrate_tween: Tween
+var active_tweens: Array[Tween] = []
 
 func _ready() -> void:
+	default_sprite_y = sprite.position.y
 	if data:
 		current_health = data.max_health
 		equipped_weapon = data.default_weapon
@@ -45,6 +50,21 @@ func _ready() -> void:
 	update_facing_visuals()
 	set_face(FaceState.IDLE)
 	start_walking_animation()
+
+func create_tracked_tween() -> Tween:
+	active_tweens = active_tweens.filter(func(t): return is_instance_valid(t) and t.is_valid())
+	var t: Tween = create_tween()
+	active_tweens.append(t)
+	return t
+
+func kill_all_tweens() -> void:
+	stop_walking_animation()
+	if celebrate_tween and celebrate_tween.is_valid():
+		celebrate_tween.kill()
+	for t in active_tweens:
+		if is_instance_valid(t) and t.is_valid():
+			t.kill()
+	active_tweens.clear()
 
 func equip_weapon(new_weapon: WeaponData) -> void:
 	equipped_weapon = new_weapon
@@ -67,6 +87,9 @@ func clamp_x_to_arena(target_x: float) -> float:
 	return clampf(target_x, get_left_arena_limit(), MAX_ARENA_X)
 
 func _physics_process(delta: float) -> void:
+	if current_state == State.CELEBRATING:
+		return
+		
 	if attack_timer > 0.0:
 		attack_timer -= delta
 	if skill_cooldown_timer > 0.0:
@@ -244,7 +267,6 @@ func start_skill_cooldown() -> void:
 	if data and data.active_skill:
 		skill_cooldown_timer = data.active_skill.cooldown
 
-## Safely restores hunter if a targeted skill was canceled before picking a monster
 func cancel_prepared_skill() -> void:
 	if current_state == State.ACTING:
 		current_state = State.IDLE_WALK
@@ -265,7 +287,7 @@ func use_active_skill() -> bool:
 	return true
 
 # ==============================================================================
-# PROCEDURAL ATTACK ANIMATION (MELEE VS RANGED BOW)
+# PROCEDURAL ATTACK ANIMATION
 # ==============================================================================
 
 func perform_attack() -> void:
@@ -288,7 +310,7 @@ func perform_attack() -> void:
 
 func play_melee_attack() -> void:
 	var f_scale: float = get_facing_scale_x()
-	var tween: Tween = create_tween()
+	var tween: Tween = create_tracked_tween()
 	
 	tween.tween_property(visual_root, "position:x", -12.0 * facing_direction, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.parallel().tween_property(visual_root, "scale", Vector2(1.15 * f_scale, 0.85), 0.12)
@@ -297,12 +319,14 @@ func play_melee_attack() -> void:
 	tween.parallel().tween_property(visual_root, "scale", Vector2(0.9 * f_scale, 1.2), 0.08)
 	
 	await tween.finished
-	
+	if current_state != State.ATTACKING:
+		return
+		
 	if is_valid_target(current_target) and current_target.has_method("receive_hit"):
 		var dmg_info: Dictionary = DamageCalculator.calculate_hunter_attack(self, current_target, 1.0)
 		current_target.receive_hit(dmg_info, 15.0, global_position.x)
 		
-	var tween_recover: Tween = create_tween().set_parallel(true)
+	var tween_recover: Tween = create_tracked_tween().set_parallel(true)
 	tween_recover.tween_property(visual_root, "position:x", 0.0, 0.15)
 	tween_recover.tween_property(visual_root, "scale", Vector2(1.0 * f_scale, 1.0), 0.15)
 	await tween_recover.finished
@@ -310,11 +334,13 @@ func play_melee_attack() -> void:
 func play_ranged_bow_attack() -> void:
 	var f_scale: float = get_facing_scale_x()
 	
-	var tween_draw: Tween = create_tween().set_parallel(true)
+	var tween_draw: Tween = create_tracked_tween().set_parallel(true)
 	tween_draw.tween_property(visual_root, "rotation_degrees", -8.0 * facing_direction, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween_draw.tween_property(visual_root, "scale", Vector2(1.12 * f_scale, 0.9), 0.18)
 	await tween_draw.finished
-	
+	if current_state != State.ATTACKING:
+		return
+		
 	if is_valid_target(current_target):
 		var dmg_info: Dictionary = DamageCalculator.calculate_hunter_attack(self, current_target, 1.0)
 		var arrow: Projectile = equipped_weapon.projectile_scene.instantiate()
@@ -324,12 +350,14 @@ func play_ranged_bow_attack() -> void:
 		var hand_pos: Vector2 = global_position + Vector2(25.0 * facing_direction, spawn_height)
 		arrow.launch(hand_pos, current_target, dmg_info, 8.0, global_position.x)
 		
-	var tween_release: Tween = create_tween().set_parallel(true)
+	var tween_release: Tween = create_tracked_tween().set_parallel(true)
 	tween_release.tween_property(visual_root, "rotation_degrees", 4.0 * facing_direction, 0.08)
 	tween_release.tween_property(visual_root, "scale", Vector2(0.92 * f_scale, 1.08), 0.08)
 	await tween_release.finished
-	
-	var tween_recover: Tween = create_tween().set_parallel(true)
+	if current_state != State.ATTACKING:
+		return
+		
+	var tween_recover: Tween = create_tracked_tween().set_parallel(true)
 	tween_recover.tween_property(visual_root, "rotation_degrees", 0.0, 0.12)
 	tween_recover.tween_property(visual_root, "scale", Vector2(1.0 * f_scale, 1.0), 0.12)
 	await tween_recover.finished
@@ -381,7 +409,7 @@ func set_highlight(active: bool) -> void:
 	z_index = 50 if active else 0
 
 func start_walking_animation() -> void:
-	if current_state == State.FAINTED or current_state == State.ATTACKING or current_state == State.ACTING:
+	if current_state != State.IDLE_WALK:
 		return
 	if walk_tween and walk_tween.is_valid():
 		walk_tween.kill()
@@ -402,11 +430,11 @@ func resume_walking_animation_if_needed() -> void:
 		start_walking_animation()
 
 # ==============================================================================
-# DAMAGE RECEPTIONS (DEFENSE FORMULA + WALL CLAMP)
+# DAMAGE RECEPTIONS (DEFENSE FORMULA + WALL CLAMP + SAFE TWEENS)
 # ==============================================================================
 
 func receive_hit(damage: float, knockback_force: float = 0.0, attacker_global_x: float = 0.0, is_launch: bool = false, launch_height: float = 120.0) -> void:
-	if current_state == State.FAINTED or current_state == State.LAUNCHED:
+	if current_state == State.FAINTED or current_state == State.LAUNCHED or current_state == State.CELEBRATING:
 		return
 		
 	var final_damage: float = DamageCalculator.calculate_damage_to_hunter(damage, self)
@@ -418,7 +446,7 @@ func receive_hit(damage: float, knockback_force: float = 0.0, attacker_global_x:
 		
 	if current_state == State.ACTING:
 		sprite.modulate = Color(3.0, 3.0, 3.0)
-		var flash_tween = create_tween()
+		var flash_tween = create_tracked_tween()
 		flash_tween.tween_property(sprite, "modulate", Color(1, 1, 1), 0.12)
 		return
 		
@@ -436,7 +464,7 @@ func play_light_hit_reaction(push_direction: float) -> void:
 	current_state = State.ACTING
 	set_face(FaceState.HIT)
 	
-	var tween = create_tween()
+	var tween = create_tracked_tween()
 	sprite.modulate = Color(3.0, 3.0, 3.0)
 	tween.tween_property(sprite, "modulate", Color(1, 1, 1), 0.15)
 	
@@ -455,7 +483,7 @@ func play_knockback_reaction(force: float, push_direction: float) -> void:
 	current_state = State.ACTING
 	set_face(FaceState.HIT)
 	
-	var tween = create_tween()
+	var tween = create_tracked_tween()
 	sprite.modulate = Color(3.5, 3.5, 3.5)
 	tween.tween_property(sprite, "modulate", Color(1, 1, 1), 0.15)
 	
@@ -480,65 +508,117 @@ func play_launch_reaction(distance: float, height: float, push_direction: float)
 		
 	var air_time: float = 0.55
 	var center_offset: float = 192.0
-	var original_sprite_y: float = sprite.position.y
 	var flight_distance: float = distance * 0.75
 	var skid_distance: float = distance * 0.25
 	
-	sprite.position.y = original_sprite_y + center_offset
+	sprite.position.y = default_sprite_y + center_offset
 	visual_root.position.y = -center_offset
 	
-	var tween_y: Tween = create_tween()
+	var tween_y: Tween = create_tracked_tween()
 	tween_y.tween_property(visual_root, "position:y", -center_offset - height, air_time * 0.52).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween_y.tween_property(visual_root, "position:y", 0.0, air_time * 0.48).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	
-	var tween_flight: Tween = create_tween().set_parallel(true)
+	var tween_flight: Tween = create_tracked_tween().set_parallel(true)
 	var impact_x: float = clamp_x_to_arena(position.x + (push_direction * flight_distance))
 	tween_flight.tween_property(self, "position:x", impact_x, air_time).set_trans(Tween.TRANS_LINEAR)
 	var total_tumble: float = 450.0 * push_direction
 	tween_flight.tween_property(visual_root, "rotation_degrees", total_tumble, air_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	
 	await tween_flight.finished
-	
+	if current_state != State.LAUNCHED:
+		return
+		
 	visual_root.rotation_degrees = 90.0 * push_direction
 	set_face(FaceState.DEAD)
 	
-	var tween_skid: Tween = create_tween().set_parallel(true)
+	var tween_skid: Tween = create_tracked_tween().set_parallel(true)
 	var final_x: float = clamp_x_to_arena(position.x + (push_direction * skid_distance))
 	tween_skid.tween_property(self, "position:x", final_x, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween_skid.tween_property(sprite, "position:y", original_sprite_y, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween_skid.tween_property(sprite, "position:y", default_sprite_y, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	
-	var tween_bounce: Tween = create_tween()
+	var tween_bounce: Tween = create_tracked_tween()
 	tween_bounce.tween_property(visual_root, "position:y", -4.0, 0.06).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween_bounce.tween_property(visual_root, "position:y", 0.0, 0.06).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	
 	await tween_skid.finished
+	if current_state != State.LAUNCHED:
+		return
+		
 	await get_tree().create_timer(0.18).timeout
-	
-	var tween_recover: Tween = create_tween()
+	if current_state != State.LAUNCHED:
+		return
+		
+	var tween_recover: Tween = create_tracked_tween()
 	tween_recover.tween_property(visual_root, "rotation_degrees", 0.0, 0.24).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	await tween_recover.finished
+	if current_state != State.LAUNCHED:
+		return
+		
 	set_face(FaceState.IDLE)
 	current_state = State.IDLE_WALK
 	current_target = null
 	start_walking_animation()
 
 func faint() -> void:
+	kill_all_tweens()
 	current_state = State.FAINTED
 	set_face(FaceState.DEAD)
 	current_target = null
-	stop_walking_animation()
+	sprite.position.y = default_sprite_y
 	visual_root.position.y = 0.0
-	var tween = create_tween()
+	var tween = create_tracked_tween()
 	tween.tween_property(visual_root, "rotation_degrees", -90.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_property(visual_root, "rotation_degrees", -84.0, 0.08)
 	tween.tween_property(visual_root, "rotation_degrees", -90.0, 0.08)
 
 func revive() -> void:
 	current_health = data.max_health
-	var tween = create_tween()
+	var tween = create_tracked_tween()
 	tween.tween_property(visual_root, "rotation_degrees", 0.0, 0.25).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	await tween.finished
+	if current_state != State.FAINTED:
+		return
 	set_face(FaceState.IDLE)
 	current_state = State.IDLE_WALK
 	current_target = null
 	start_walking_animation()
+
+# ==============================================================================
+# VICTORY CELEBRATION (CLEAN RESET + NATURAL RANDOM STAGGERED HOPS)
+# ==============================================================================
+
+func celebrate_victory(spot_x: float) -> void:
+	current_state = State.CELEBRATING
+	kill_all_tweens()
+	
+	# Fully reset pivots, rotations, health & faces cleanly!
+	if data:
+		current_health = data.max_health
+	sprite.position.y = default_sprite_y
+	sprite.modulate = Color.WHITE
+	visual_root.position = Vector2.ZERO
+	visual_root.rotation_degrees = 0.0
+	set_facing_direction(1)
+	set_face(FaceState.IDLE)
+	
+	position.x = spot_x
+	var f_scale: float = get_facing_scale_x()
+	visual_root.scale = Vector2(f_scale, 1.0)
+	
+	# Random stagger delay & jump variation so hunters don't jump like synchronized robots!
+	var start_delay: float = randf_range(0.0, 0.28)
+	var jump_height: float = randf_range(-28.0, -44.0)
+	var hop_time: float = randf_range(0.15, 0.21)
+	
+	if start_delay > 0.0:
+		await get_tree().create_timer(start_delay, true, false, true).timeout
+		if not is_instance_valid(self) or current_state != State.CELEBRATING:
+			return
+			
+	celebrate_tween = create_tween().set_loops()
+	celebrate_tween.set_ignore_time_scale(true)
+	celebrate_tween.tween_property(visual_root, "position:y", jump_height, hop_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	celebrate_tween.parallel().tween_property(visual_root, "scale", Vector2(0.92 * f_scale, 1.12), hop_time)
+	celebrate_tween.tween_property(visual_root, "position:y", 0.0, hop_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	celebrate_tween.parallel().tween_property(visual_root, "scale", Vector2(1.14 * f_scale, 0.86), 0.08)
+	celebrate_tween.tween_property(visual_root, "scale", Vector2(1.0 * f_scale, 1.0), 0.08)

@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="HunterData" format=3 uid="uid://b7e6g3lagp0w7"]
 
 [ext_resource type="Script" uid="uid://dvqp42tfbonxq" path="res://scripts/resources/HunterData.gd" id="1_7c3wq"]
-[ext_resource type="Resource" uid="uid://cgm6x0c7sg1ya" path="res://data/Weapons/testHammer.tres" id="1_jwsby"]
+[ext_resource type="Resource" uid="uid://cgm6x0c7sg1ya" path="res://data/Weapons/test/testHammer.tres" id="1_jwsby"]
 [ext_resource type="Script" uid="uid://bqu7iuqdgpttb" path="res://scripts/resources/Skills/ImpactCraterSkill.gd" id="1_qqh8f"]
 [ext_resource type="Texture2D" uid="uid://cn21jmacem803" path="res://assets/sprites/hunters/Test_hammer/Hammer_faint.png" id="3_qqh8f"]
 [ext_resource type="Texture2D" uid="uid://b7x2m545sgg6u" path="res://assets/sprites/hunters/Test_hammer/Hammer_hurt.png" id="4_ne0aj"]
@@ -16,6 +16,8 @@ metadata/_custom_type_script = "uid://bqu7iuqdgpttb"
 
 [resource]
 script = ExtResource("1_7c3wq")
+id = "Hammer"
+hunter_name = "Hammer hunter"
 max_health = 320.0
 base_attack = 15.0
 base_defense = 55.0

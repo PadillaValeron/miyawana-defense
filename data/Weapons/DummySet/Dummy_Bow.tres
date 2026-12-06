@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://cj64pjjcrw03d"]
+
+[ext_resource type="Texture2D" uid="uid://d0oenbwslv462" path="res://assets/sprites/weapons/Dummy/Dummy_bow.png" id="1_44c12"]
+[ext_resource type="Script" uid="uid://cxahtyp6q4nu2" path="res://scripts/resources/WeaponData.gd" id="1_m33f6"]
+[ext_resource type="PackedScene" uid="uid://c281vxqt1ehjr" path="res://scenes/entities/ArrowProjectile.tscn" id="2_gb16a"]
+
+[resource]
+script = ExtResource("1_m33f6")
+id = "Dummy_Bow"
+weapon_name = "Janky Target Bow"
+icon = ExtResource("1_44c12")
+category = 4
+is_ranged = true
+projectile_scene = ExtResource("2_gb16a")
+damage_type = 2
+attack_power = 145.0
+defense_bonus = 0.0
+affinity = -15.0
+sharpness = 1
+metadata/_custom_type_script = "uid://cxahtyp6q4nu2"

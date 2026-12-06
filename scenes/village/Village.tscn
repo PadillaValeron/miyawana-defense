@@ -1,0 +1,201 @@
+[gd_scene format=3 uid="uid://cvj5py6rgteqj"]
+
+[ext_resource type="Script" uid="uid://croraqktggkfq" path="res://Village.gd" id="1_la4qw"]
+[ext_resource type="PackedScene" uid="uid://cr4k0dk4nfd1v" path="res://scenes/ui/HousePanel.tscn" id="2_3ml0v"]
+[ext_resource type="PackedScene" uid="uid://o23pw4mxw622" path="res://scenes/ui/ForgePanel.tscn" id="3_xgsbv"]
+[ext_resource type="PackedScene" uid="uid://fqwpqikmikrt" path="res://scenes/ui/GuildPanel.tscn" id="4_ukvv3"]
+
+[node name="Village" type="Node2D" unique_id=1896241077]
+script = ExtResource("1_la4qw")
+
+[node name="Environment" type="Node2D" parent="." unique_id=1170770432]
+
+[node name="SkyBackground" type="ColorRect" parent="Environment" unique_id=1540267619]
+offset_right = 2400.0
+offset_bottom = 720.0
+color = Color(0.11764706, 0.16078432, 0.23137255, 1)
+
+[node name="StreetGround" type="ColorRect" parent="Environment" unique_id=341731627]
+offset_top = 560.0
+offset_right = 2400.0
+offset_bottom = 720.0
+color = Color(0.2, 0.25490198, 0.33333334, 1)
+
+[node name="Buildings" type="Node2D" parent="." unique_id=1665402096]
+
+[node name="BtnFarm" type="Button" parent="Buildings" unique_id=1653793774]
+offset_left = 160.0
+offset_top = 260.0
+offset_right = 400.0
+offset_bottom = 560.0
+text = "BAKANEKO FARM\\n(AFK)"
+
+[node name="BtnForge" type="Button" parent="Buildings" unique_id=346291271]
+offset_left = 660.0
+offset_top = 240.0
+offset_right = 920.0
+offset_bottom = 560.0
+text = "THE FORGE\\n(Weapons)"
+
+[node name="BtnHouse" type="Button" parent="Buildings" unique_id=1478224239]
+offset_left = 1084.0
+offset_top = 250.0
+offset_right = 1334.0
+offset_bottom = 560.0
+text = "MY HOUSE\\n(Storage & Codex)"
+
+[node name="BtnGuild" type="Button" parent="Buildings" unique_id=1522978324]
+offset_left = 1481.0
+offset_top = 200.0
+offset_right = 1781.0
+offset_bottom = 560.0
+text = "GUILD HALL\\n(Squad & Missions)"
+
+[node name="BtnGacha" type="Button" parent="Buildings" unique_id=228458651]
+offset_left = 1968.0
+offset_top = 250.0
+offset_right = 2228.0
+offset_bottom = 560.0
+text = "TAVERN GACHA\\n(Recruit)"
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=2136765974]
+position = Vector2(1200, 360)
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=822624104]
+
+[node name="UIRoot" type="Control" parent="HUD" unique_id=623697163]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopBar" type="PanelContainer" parent="HUD/UIRoot" unique_id=789731259]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 52.0
+grow_horizontal = 2
+
+[node name="HBox" type="HBoxContainer" parent="HUD/UIRoot/TopBar" unique_id=1282293051]
+layout_mode = 2
+theme_override_constants/separation = 35
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="HUD/UIRoot/TopBar/HBox" unique_id=249479123]
+layout_mode = 2
+text = "MIYAWANA VILLAGE"
+
+[node name="ZennyLabel" type="Label" parent="HUD/UIRoot/TopBar/HBox" unique_id=996530495]
+layout_mode = 2
+text = "Zenny: 0"
+
+[node name="AcornsLabel" type="Label" parent="HUD/UIRoot/TopBar/HBox" unique_id=1526502183]
+layout_mode = 2
+text = "Neko Acorns: 0"
+
+[node name="MatsLabel" type="Label" parent="HUD/UIRoot/TopBar/HBox" unique_id=525650364]
+layout_mode = 2
+text = "Materials: 0"
+
+[node name="BottomNav" type="HBoxContainer" parent="HUD/UIRoot" unique_id=199353238]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -28.0
+offset_top = -100.0
+offset_right = 28.0
+offset_bottom = -60.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 12
+
+[node name="NavFarm" type="Button" parent="HUD/UIRoot/BottomNav" unique_id=1642124177]
+layout_mode = 2
+text = "Farm"
+
+[node name="NavForge" type="Button" parent="HUD/UIRoot/BottomNav" unique_id=1409626757]
+layout_mode = 2
+text = "Forge"
+
+[node name="NavGuild" type="Button" parent="HUD/UIRoot/BottomNav" unique_id=1207222014]
+layout_mode = 2
+text = "Guild"
+
+[node name="NavGacha" type="Button" parent="HUD/UIRoot/BottomNav" unique_id=1180728951]
+layout_mode = 2
+text = "Gacha"
+
+[node name="NavHouse" type="Button" parent="HUD/UIRoot/BottomNav" unique_id=1120867236]
+layout_mode = 2
+text = "House"
+
+[node name="BtnBattle" type="Button" parent="HUD/UIRoot/BottomNav" unique_id=1904782568]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+text = "DEPLOY TO BATTLE!"
+
+[node name="ModalContainer" type="Control" parent="HUD/UIRoot" unique_id=808637647]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="InfoPopup" type="Panel" parent="HUD/UIRoot/ModalContainer" unique_id=1457243102]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 440.0
+offset_bottom = 200.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="HUD/UIRoot/ModalContainer/InfoPopup" unique_id=1252197393]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="ModalTitle" type="Label" parent="HUD/UIRoot/ModalContainer/InfoPopup/VBox" unique_id=2057567815]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+
+[node name="ModalDesc" type="Label" parent="HUD/UIRoot/ModalContainer/InfoPopup/VBox" unique_id=693996789]
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="BtnClose" type="Button" parent="HUD/UIRoot/ModalContainer/InfoPopup/VBox" unique_id=2100041554]
+layout_mode = 2
+text = "CLOSE"
+
+[node name="HousePanel" parent="HUD/UIRoot/ModalContainer" unique_id=1464253638 instance=ExtResource("2_3ml0v")]
+visible = false
+layout_mode = 1
+
+[node name="ForgePanel" parent="HUD/UIRoot/ModalContainer" unique_id=961909366 instance=ExtResource("3_xgsbv")]
+visible = false
+layout_mode = 1
+
+[node name="GuildPanel" parent="HUD/UIRoot/ModalContainer" unique_id=992192432 instance=ExtResource("4_ukvv3")]
+visible = false
+layout_mode = 1

@@ -11,12 +11,13 @@ config_version=5
 [application]
 
 config/name="Miyawana Defense"
-run/main_scene="uid://b8qxac02rxawl"
+run/main_scene="uid://cvj5py6rgteqj"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [autoload]
 
 EventBus="*uid://s3htlvv7qs1"
+GameManager="*uid://n3wqmc0te2jh"
 
 [display]
 
@@ -30,6 +31,7 @@ window/stretch/aspect="expand"
 monsters=""
 hunters=""
 guild_gate=""
+pending_loot="loot"
 
 [physics]
 

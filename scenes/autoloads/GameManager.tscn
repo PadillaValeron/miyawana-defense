@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://n3wqmc0te2jh"]
+
+[ext_resource type="Script" uid="uid://xxpnnb3lt87k" path="res://scripts/autoloads/GameManager.gd" id="1_w56k7"]
+[ext_resource type="Script" uid="uid://dw5curryqisfl" path="res://scripts/resources/MaterialData.gd" id="2_2dg4q"]
+[ext_resource type="Script" uid="uid://dvqp42tfbonxq" path="res://scripts/resources/HunterData.gd" id="2_s27bi"]
+[ext_resource type="Resource" uid="uid://blw8wuixlmoib" path="res://data/Hunters/Generic_hunter.tres" id="3_s0lju"]
+[ext_resource type="Resource" uid="uid://dq344hqr64f42" path="res://data/Materials/Mat_DummyWood.tres" id="3_x3yti"]
+[ext_resource type="Resource" uid="uid://f77brj1325u4" path="res://data/Materials/Mat_ApexCore.tres" id="4_a52qa"]
+[ext_resource type="Resource" uid="uid://xdadqcx6x80s" path="res://data/Hunters/Kisaki.tres" id="4_gw0k7"]
+[ext_resource type="Resource" uid="uid://b7e6g3lagp0w7" path="res://data/Hunters/Hammer_hunter.tres" id="5_eygjp"]
+[ext_resource type="Resource" uid="uid://dn8lfa3arl7b3" path="res://data/Hunters/Bow_hunter.tres" id="6_rj00v"]
+[ext_resource type="Script" uid="uid://cxahtyp6q4nu2" path="res://scripts/resources/WeaponData.gd" id="7_juplr"]
+[ext_resource type="Resource" uid="uid://c4y3kduw6lah4" path="res://data/Weapons/test/TestFireGS.tres" id="8_7ogts"]
+[ext_resource type="Resource" uid="uid://6dytbuq2l0sy" path="res://data/Weapons/test/TestDB.tres" id="9_tdoqf"]
+[ext_resource type="Resource" uid="uid://cgm6x0c7sg1ya" path="res://data/Weapons/test/testHammer.tres" id="10_6f6qa"]
+[ext_resource type="Resource" uid="uid://b4mdwsy273om6" path="res://data/Weapons/test/TestBow.tres" id="11_8v6rw"]
+[ext_resource type="Resource" uid="uid://bj345ioydfc2n" path="res://data/Weapons/DummySet/Dummy_Gs.tres" id="12_s0lju"]
+[ext_resource type="Resource" uid="uid://bsnfxhiaushso" path="res://data/Weapons/DummySet/Dummy_DB.tres" id="13_rj00v"]
+[ext_resource type="Resource" uid="uid://cj64pjjcrw03d" path="res://data/Weapons/DummySet/Dummy_Bow.tres" id="14_juplr"]
+[ext_resource type="Resource" uid="uid://2nnm7osuwfb5" path="res://data/Weapons/DummySet/Dummy_Hammer.tres" id="15_7ogts"]
+[ext_resource type="Script" uid="uid://chappmolyxhiq" path="res://scripts/resources/MissionData.gd" id="15_kk76m"]
+[ext_resource type="Resource" uid="uid://crujcue8cmwur" path="res://data/Missions/Mission_01.tres" id="16_xaua5"]
+
+[node name="GameManager" type="Node2D" unique_id=1503418410]
+script = ExtResource("1_w56k7")
+hunter_catalog = Array[ExtResource("2_s27bi")]([ExtResource("3_s0lju"), ExtResource("4_gw0k7"), ExtResource("5_eygjp"), ExtResource("6_rj00v")])
+weapon_catalog = Array[ExtResource("7_juplr")]([ExtResource("8_7ogts"), ExtResource("9_tdoqf"), ExtResource("10_6f6qa"), ExtResource("11_8v6rw"), ExtResource("12_s0lju"), ExtResource("13_rj00v"), ExtResource("14_juplr"), ExtResource("15_7ogts")])
+material_catalog = Array[ExtResource("2_2dg4q")]([ExtResource("3_x3yti"), ExtResource("4_a52qa")])
+mission_catalog = Array[ExtResource("15_kk76m")]([ExtResource("16_xaua5")])

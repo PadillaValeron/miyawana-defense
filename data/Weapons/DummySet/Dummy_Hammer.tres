@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://2nnm7osuwfb5"]
+
+[ext_resource type="Script" uid="uid://cxahtyp6q4nu2" path="res://scripts/resources/WeaponData.gd" id="1_jtst6"]
+[ext_resource type="Texture2D" uid="uid://cj4lbeny76wv7" path="res://assets/sprites/weapons/Dummy/Dumm_hammer.png" id="1_xij8l"]
+
+[resource]
+script = ExtResource("1_jtst6")
+id = "Dummy_Hammer"
+weapon_name = "Smiling Jar Crusher"
+icon = ExtResource("1_xij8l")
+category = 2
+damage_type = 1
+attack_power = 110.0
+defense_bonus = 60.0
+stun_power = 46.0
+affinity = -20.0
+sharpness = 1
+craft_cost_zenny = 120
+craft_materials = {
+"mat_dummy_wood": 5
+}
+metadata/_custom_type_script = "uid://cxahtyp6q4nu2"

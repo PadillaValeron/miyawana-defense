@@ -1,0 +1,190 @@
+[gd_scene format=3 uid="uid://fqwpqikmikrt"]
+
+[ext_resource type="Script" uid="uid://geh3eu4mpt07" path="res://scenes/ui/GuildPanel.gd" id="1_hk5xe"]
+[ext_resource type="PackedScene" uid="uid://cbdbddul2y8bi" path="res://scenes/ui/MonsterCard.tscn" id="2_itqho"]
+
+[node name="GuildPanel" type="Control" unique_id=1464253638]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_hk5xe")
+monster_card_scene = ExtResource("2_itqho")
+
+[node name="Backdrop" type="ColorRect" parent="." unique_id=1680551096]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6666667)
+
+[node name="Window" type="PanelContainer" parent="." unique_id=664706316]
+custom_minimum_size = Vector2(980, 600)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -48.5
+offset_right = 20.0
+offset_bottom = 48.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="Window" unique_id=1149173993]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="MainVBox" type="VBoxContainer" parent="Window/Margin" unique_id=990548935]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Window/Margin/MainVBox" unique_id=910797938]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="Window/Margin/MainVBox/Header" unique_id=1684269276]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
+text = "GUILD QUEST COUNTER"
+
+[node name="BtnClose" type="Button" parent="Window/Margin/MainVBox/Header" unique_id=220538167]
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+text = "X"
+
+[node name="ContentSplit" type="HBoxContainer" parent="Window/Margin/MainVBox" unique_id=577151896]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="QuestCardPanel" type="PanelContainer" parent="Window/Margin/MainVBox/ContentSplit" unique_id=2056493435]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.4
+
+[node name="CardMargin" type="MarginContainer" parent="Window/Margin/MainVBox/ContentSplit/QuestCardPanel" unique_id=841086417]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="CardVBox" type="VBoxContainer" parent="Window/Margin/MainVBox/ContentSplit/QuestCardPanel/CardMargin" unique_id=1029775955]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="CardTopBar" type="HBoxContainer" parent="Window/Margin/MainVBox/ContentSplit/QuestCardPanel/CardMargin/CardVBox" unique_id=413597540]
+layout_mode = 2
+
+[node name="QuestNameLabel" type="Label" parent="Window/Margin/MainVBox/ContentSplit/QuestCardPanel/CardMargin/CardVBox/CardTopBar" unique_id=1843831649]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "Select a Quest"
+autowrap_mode = 2
+
+[node name="PageNav" type="HBoxContainer" parent="Window/Margin/MainVBox/ContentSplit/QuestCardPanel/CardMargin/CardVBox/CardTopBar" unique_id=1183407665]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BtnPrevPage" type="Button" parent="Window/Margin/MainVBox/ContentSplit/QuestCardPanel/CardMargin/CardVBox/CardTopBar/PageNav" unique_id=2024193204]
+custom_minimum_size = Vector2(36, 32)
+layout_mode = 2
+text = " < "
+
+[node name="PageIndicator" type="Label" parent="Window/Margin/MainVBox/ContentSplit/QuestCardPanel/CardMargin/CardVBox/CardTopBar/PageNav" unique_id=1295782480]
+custom_minimum_size = Vector2(48, 32)
+layout_mode = 2
+text = "1 / 3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BtnNextPage" type="Button" parent="Window/Margin/MainVBox/ContentSplit/QuestCardPanel/CardMargin/CardVBox/CardTopBar/PageNav" unique_id=2047284178]
+custom_minimum_size = Vector2(36, 32)
+layout_mode = 2
+text = " > "
+
+[node name="StarsLabel" type="Label" parent="Window/Margin/MainVBox/ContentSplit/QuestCardPanel/CardMargin/CardVBox" unique_id=1537693309]
+modulate = Color(0.99215686, 0.8784314, 0.2784314, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Difficulty: ★"
+
+[node name="PagesContainer" type="Control" parent="Window/Margin/MainVBox/ContentSplit/QuestCardPanel/CardMargin/CardVBox" unique_id=1709068591]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="PageWaves" type="VBoxContainer" parent="Window/Margin/MainVBox/ContentSplit/QuestCardPanel/CardMargin/CardVBox/PagesContainer" unique_id=551203350]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 10
+
+[node name="WavesHeader" type="Label" parent="Window/Margin/MainVBox/ContentSplit/QuestCardPanel/CardMargin/CardVBox/PagesContainer/PageWaves" unique_id=390638163]
+modulate = Color(0.5803922, 0.6392157, 0.72156864, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "HORDE INTEL (RAMPAGE FORECAST)"
+
+[node name="RampageRow" type="HBoxContainer" parent="Window/Margin/MainVBox/ContentSplit/QuestCardPanel/CardMargin/CardVBox/PagesContainer/PageWaves" unique_id=42002628]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="PageRewards" type="RichTextLabel" parent="Window/Margin/MainVBox/ContentSplit/QuestCardPanel/CardMargin/CardVBox/PagesContainer" unique_id=657998816]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+bbcode_enabled = true
+
+[node name="PageClient" type="VBoxContainer" parent="Window/Margin/MainVBox/ContentSplit/QuestCardPanel/CardMargin/CardVBox/PagesContainer" unique_id=1652272340]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 12
+
+[node name="ClientNameLabel" type="Label" parent="Window/Margin/MainVBox/ContentSplit/QuestCardPanel/CardMargin/CardVBox/PagesContainer/PageClient" unique_id=467994139]
+modulate = Color(0.99215686, 0.8784314, 0.2784314, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+
+[node name="ClientRequestBody" type="RichTextLabel" parent="Window/Margin/MainVBox/ContentSplit/QuestCardPanel/CardMargin/CardVBox/PagesContainer/PageClient" unique_id=210033932]
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+
+[node name="BtnAcceptQuest" type="Button" parent="Window/Margin/MainVBox/ContentSplit/QuestCardPanel/CardMargin/CardVBox" unique_id=634198994]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "ACCEPT QUEST!"
+
+[node name="QuestListScroll" type="ScrollContainer" parent="Window/Margin/MainVBox/ContentSplit" unique_id=1949984848]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_scroll_mode = 0
+
+[node name="QuestListVBox" type="VBoxContainer" parent="Window/Margin/MainVBox/ContentSplit/QuestListScroll" unique_id=684640230]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8

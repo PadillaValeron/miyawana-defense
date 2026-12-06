@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MaterialData" format=3 uid="uid://dq344hqr64f42"]
+
+[ext_resource type="Script" uid="uid://dw5curryqisfl" path="res://scripts/resources/MaterialData.gd" id="1_uqvdt"]
+
+[resource]
+script = ExtResource("1_uqvdt")
+id = "mat_dummy_wood"
+material_name = "Dummy Timber"
+sell_value = 20
+metadata/_custom_type_script = "uid://dw5curryqisfl"

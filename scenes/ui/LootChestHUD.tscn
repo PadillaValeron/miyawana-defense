@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://cjwv2pp5omm7k"]
+
+[ext_resource type="Script" uid="uid://v2c2j0lvpbl1" path="res://scenes/ui/LootChestHUD.gd" id="1_pjfnw"]
+[ext_resource type="Texture2D" uid="uid://xvdxpjuv8j06" path="res://assets/sprites/hud/closed_chest.png" id="2_bkqcx"]
+[ext_resource type="Texture2D" uid="uid://cxmqd2da1mcgm" path="res://assets/sprites/hud/open_chest.png" id="3_q127n"]
+
+[node name="LootChestHUD" type="Control" unique_id=1632959262]
+custom_minimum_size = Vector2(380, 220)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+script = ExtResource("1_pjfnw")
+texture_chest_closed = ExtResource("2_bkqcx")
+texture_chest_open = ExtResource("3_q127n")
+
+[node name="LootList" type="VBoxContainer" parent="." unique_id=1134526887]
+layout_mode = 0
+offset_right = 280.0
+offset_bottom = 200.0
+mouse_filter = 2
+alignment = 2
+
+[node name="ChestWrapper" type="Control" parent="." unique_id=1187678948]
+anchors_preset = 0
+offset_left = 295.0
+offset_top = 135.0
+offset_right = 371.0
+offset_bottom = 211.0
+pivot_offset = Vector2(38, 38)
+mouse_filter = 2
+
+[node name="ChestIcon" type="TextureRect" parent="ChestWrapper" unique_id=656197890]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5

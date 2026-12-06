@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://cbdbddul2y8bi" path="res://scenes/ui/MonsterCard.tscn" id="2_k76re"]
 [ext_resource type="Resource" uid="uid://xdadqcx6x80s" path="res://data/Hunters/Kisaki.tres" id="3_7tyy2"]
 [ext_resource type="PackedScene" uid="uid://7a5fr7iq6tod" path="res://scenes/ui/FloatingText.tscn" id="3_11jxq"]
+[ext_resource type="PackedScene" uid="uid://8s2puijwlx8c" path="res://scenes/entities/LootDrop.tscn" id="5_8yui8"]
 [ext_resource type="PackedScene" uid="uid://l80cb4klytbh" path="res://scenes/entities/monster.tscn" id="5_tr5ew"]
 [ext_resource type="PackedScene" uid="uid://c7u8j7ppvuicr" path="res://scenes/entities/GuildGate.tscn" id="6_kapql"]
 [ext_resource type="PackedScene" uid="uid://c0nkriq1vwfk7" path="res://scenes/ui/HunterPortrait.tscn" id="8_k76re"]
@@ -14,6 +15,7 @@
 [ext_resource type="Resource" uid="uid://dn8lfa3arl7b3" path="res://data/Hunters/Bow_hunter.tres" id="10_wygke"]
 [ext_resource type="Resource" uid="uid://crujcue8cmwur" path="res://data/Missions/Mission_01.tres" id="12_5wod8"]
 [ext_resource type="Script" uid="uid://d0w8qlcdn8kpu" path="res://scripts/WaveManager.gd" id="12_u1yet"]
+[ext_resource type="PackedScene" uid="uid://cjwv2pp5omm7k" path="res://scenes/ui/LootChestHUD.tscn" id="12_xonij"]
 
 [node name="CombatArena" type="Node2D" unique_id=1309124301]
 script = ExtResource("1_tr5ew")
@@ -21,6 +23,7 @@ lane_total_width = 10000.0
 monster_scene = ExtResource("5_tr5ew")
 monster_card_scene = ExtResource("2_k76re")
 floating_text_scene = ExtResource("3_11jxq")
+loot_drop_scene = ExtResource("5_8yui8")
 
 [node name="Environment" type="Node2D" parent="." unique_id=8641394]
 
@@ -70,7 +73,7 @@ y_sort_enabled = true
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1164938157]
 position = Vector2(1352, 360)
-zoom = Vector2(0.5, 0.5)
+zoom = Vector2(0.4, 0.4)
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=953712362]
 
@@ -162,6 +165,20 @@ layout_mode = 2
 [node name="BtnCancel" type="Button" parent="HUD/UIRoot/BottomLeft/CommandBar" unique_id=706884712]
 layout_mode = 2
 text = "❌CANCEL❌"
+
+[node name="LootChestHUD" parent="HUD/UIRoot" unique_id=1632959262 instance=ExtResource("12_xonij")]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -380.0
+offset_top = -320.0
+offset_right = 0.0
+offset_bottom = -100.0
+grow_horizontal = 0
+grow_vertical = 0
 
 [node name="BottomRight" type="MarginContainer" parent="HUD/UIRoot" unique_id=1421139749]
 layout_mode = 1
@@ -276,6 +293,10 @@ layout_mode = 2
 text = "RETRY BATTLE"
 flat = true
 
+[node name="BtnReturnVillage" type="Button" parent="HUD/UIRoot/DefeatPanel/VBoxContainer" unique_id=420039980]
+layout_mode = 2
+text = "RETURN TO VILLAGE"
+
 [node name="VictoryPanel" type="Panel" parent="HUD/UIRoot" unique_id=315180992]
 visible = false
 z_index = 50
@@ -314,6 +335,10 @@ text = "VICTORY! MIYAWANA IS SAFE!"
 layout_mode = 2
 text = "PLAY AGAIN"
 flat = true
+
+[node name="BtnReturnVillage" type="Button" parent="HUD/UIRoot/VictoryPanel/VBoxContainer" unique_id=146001200]
+layout_mode = 2
+text = "RETURN TO VILLAGE"
 
 [node name="BossWarningIndicator" type="Panel" parent="HUD/UIRoot" unique_id=895626509]
 visible = false
