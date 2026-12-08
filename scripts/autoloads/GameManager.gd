@@ -13,6 +13,7 @@ const SAVE_PATH: String = "user://savegame.json"
 @export var weapon_catalog: Array[WeaponData] = []
 @export var material_catalog: Array[MaterialData] = []
 @export var mission_catalog: Array[MissionData] = []
+@export var banner_catalog: Array[GachaBannerData] = []
 
 var hunters_by_id: Dictionary = {}
 var weapons_by_id: Dictionary = {}
@@ -183,6 +184,55 @@ func get_equipped_weapon_for_hunter(hunter_id: String) -> WeaponData:
 	var h_data: HunterData = get_hunter_data(hunter_id)
 	return h_data.default_weapon if h_data else null
 
+## Strictly checks if the hunter currently holds a physical weapon instance (no fallback)
+func has_weapon_equipped(hunter_id: String) -> bool:
+	var uid: String = equipped_weapons.get(hunter_id, "")
+	return uid != "" and not get_weapon_instance(uid).is_empty()
+
+## Returns the raw dictionary of the weapon instance currently equipped by this hunter
+func get_equipped_weapon_instance(hunter_id: String) -> Dictionary:
+	var uid: String = equipped_weapons.get(hunter_id, "")
+	if uid != "":
+		return get_weapon_instance(uid)
+	return {}
+
+## Classic Patapon "Optimize": equips the highest-attack compatible weapons onto the squad
+func optimize_squad_equipment(squad_ids: Array[String]) -> void:
+	# 1. Temporarily clear squad's equipped weapons so best copies are distributed fairly
+	for h_id in squad_ids:
+		if h_id != "":
+			equipped_weapons.erase(h_id)
+			
+	# 2. For each hunter in squad, find the strongest unequipped compatible weapon instance
+	for h_id in squad_ids:
+		if h_id == "": continue
+		var h_data: HunterData = get_hunter_data(h_id)
+		if not h_data or not h_data.default_weapon: continue
+		var target_cat: WeaponData.WeaponCategory = h_data.default_weapon.category
+		
+		var best_uid: String = ""
+		var best_score: float = -1.0
+		
+		for inst in owned_weapon_instances:
+			var uid: String = inst.get("uid", "")
+			if find_holder_of_instance(uid) != "":
+				continue # Already held by another squad member!
+			var w_data: WeaponData = get_weapon_data(inst.get("weapon_id", ""))
+			if w_data and w_data.category == target_cat:
+				# Score by effective raw + elemental power
+				var raw: float = (w_data.attack_power + float(inst.get("bonus_attack", 0.0))) * w_data.get_sharpness_multiplier()
+				var score: float = raw + w_data.element_power
+				if score > best_score:
+					best_score = score
+					best_uid = uid
+					
+		if best_uid != "":
+			equipped_weapons[h_id] = best_uid
+			
+	roster_changed.emit()
+	weapons_changed.emit()
+	save_game()
+
 # ==============================================================================
 # HUNTERS & DUPES
 # ==============================================================================
@@ -190,6 +240,14 @@ func get_equipped_weapon_for_hunter(hunter_id: String) -> WeaponData:
 func unlock_or_dupe_hunter(hunter_id: String) -> int:
 	var new_count: int = unlocked_hunters.get(hunter_id, 0) + 1
 	unlocked_hunters[hunter_id] = new_count
+	
+	# First time pulling this hunter: grant 1 physical copy of their starter weapon & equip it!
+	if new_count == 1:
+		var h_data: HunterData = get_hunter_data(hunter_id)
+		if h_data and h_data.default_weapon and h_data.default_weapon.id != "":
+			var uid: String = add_owned_weapon(h_data.default_weapon.id)
+			equipped_weapons[hunter_id] = uid
+			
 	roster_changed.emit()
 	return new_count
 

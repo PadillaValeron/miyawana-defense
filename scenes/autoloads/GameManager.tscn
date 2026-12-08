@@ -20,6 +20,8 @@
 [ext_resource type="Resource" uid="uid://2nnm7osuwfb5" path="res://data/Weapons/DummySet/Dummy_Hammer.tres" id="15_7ogts"]
 [ext_resource type="Script" uid="uid://chappmolyxhiq" path="res://scripts/resources/MissionData.gd" id="15_kk76m"]
 [ext_resource type="Resource" uid="uid://crujcue8cmwur" path="res://data/Missions/Mission_01.tres" id="16_xaua5"]
+[ext_resource type="Script" uid="uid://c0j6bhohtl33s" path="res://scripts/resources/GachaBannerData.gd" id="21_7ogts"]
+[ext_resource type="Resource" uid="uid://dtkccaptocitv" path="res://data/Banners/Banner_Standard.tres" id="22_tdoqf"]
 
 [node name="GameManager" type="Node2D" unique_id=1503418410]
 script = ExtResource("1_w56k7")
@@ -27,3 +29,4 @@ hunter_catalog = Array[ExtResource("2_s27bi")]([ExtResource("3_s0lju"), ExtResou
 weapon_catalog = Array[ExtResource("7_juplr")]([ExtResource("8_7ogts"), ExtResource("9_tdoqf"), ExtResource("10_6f6qa"), ExtResource("11_8v6rw"), ExtResource("12_s0lju"), ExtResource("13_rj00v"), ExtResource("14_juplr"), ExtResource("15_7ogts")])
 material_catalog = Array[ExtResource("2_2dg4q")]([ExtResource("3_x3yti"), ExtResource("4_a52qa")])
 mission_catalog = Array[ExtResource("15_kk76m")]([ExtResource("16_xaua5")])
+banner_catalog = Array[ExtResource("21_7ogts")]([ExtResource("22_tdoqf")])

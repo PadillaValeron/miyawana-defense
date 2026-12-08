@@ -4,6 +4,7 @@ extends Resource
 @export_group("Identity & Lore")
 @export var id: String = "hunter_rathalos"
 @export var hunter_name: String = "Rathalos Hunter"
+@export_range(1, 5) var star_rarity: int = 3
 @export_multiline var lore_description: String = "A fierce hunter forged in the volcanic peaks, relentless in battle."
 
 @export_group("Base Stats")

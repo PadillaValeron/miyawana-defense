@@ -17,6 +17,7 @@ metadata/_custom_type_script = "uid://cjnf5g8cg8mr2"
 script = ExtResource("1_4mpno")
 id = "Bow"
 hunter_name = "Bow hunter"
+star_rarity = 4
 max_health = 110.0
 base_attack = 15.0
 base_defense = 0.0

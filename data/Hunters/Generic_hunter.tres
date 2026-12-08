@@ -14,6 +14,7 @@ metadata/_custom_type_script = "uid://k0sqf0ddxijp"
 script = ExtResource("1_bflsi")
 id = "Generic_Hunter"
 hunter_name = "Generic hunter"
+star_rarity = 5
 max_health = 180.0
 base_defense = 25.0
 move_speed = 400.0

@@ -15,6 +15,7 @@ metadata/_custom_type_script = "uid://sieu65a8b8w1"
 script = ExtResource("1_0crnq")
 id = "Kisaki"
 hunter_name = "kisaki"
+star_rarity = 4
 max_health = 140.0
 base_attack = 15.0
 base_defense = 15.0

@@ -1,0 +1,295 @@
+[gd_scene format=3 uid="uid://ceduv7ajmp8bx"]
+
+[ext_resource type="Script" uid="uid://lrapddie8msq" path="res://scripts/resources/GachaPanel.gd" id="1_2jv40"]
+
+[node name="GachaPanel" type="Control" unique_id=1356582340]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_2jv40")
+
+[node name="Backdrop" type="ColorRect" parent="." unique_id=1168572674]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.8)
+
+[node name="Window" type="PanelContainer" parent="." unique_id=743093691]
+custom_minimum_size = Vector2(980, 600)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -490.0
+offset_top = -300.0
+offset_right = 490.0
+offset_bottom = 300.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="Window" unique_id=1097509437]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="MainVBox" type="VBoxContainer" parent="Window/Margin" unique_id=605031557]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Window/Margin/MainVBox" unique_id=2105995818]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="Window/Margin/MainVBox/Header" unique_id=383127420]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "TAVERN RECRUITMENT - MERCENARY CONTRACTS"
+
+[node name="ZennyDisplay" type="Label" parent="Window/Margin/MainVBox/Header" unique_id=1568085016]
+modulate = Color(0.992157, 0.878431, 0.278431, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Zenny: 500"
+
+[node name="BtnClose" type="Button" parent="Window/Margin/MainVBox/Header" unique_id=1865827311]
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+text = " X "
+
+[node name="ViewsContainer" type="Control" parent="Window/Margin/MainVBox" unique_id=581031134]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="BannerView" type="HBoxContainer" parent="Window/Margin/MainVBox/ViewsContainer" unique_id=869808034]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="BannerListScroll" type="ScrollContainer" parent="Window/Margin/MainVBox/ViewsContainer/BannerView" unique_id=235831096]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.7
+
+[node name="BannerListVBox" type="VBoxContainer" parent="Window/Margin/MainVBox/ViewsContainer/BannerView/BannerListScroll" unique_id=714417161]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="BannerDetailsPanel" type="PanelContainer" parent="Window/Margin/MainVBox/ViewsContainer/BannerView" unique_id=865732828]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
+
+[node name="DetMargin" type="MarginContainer" parent="Window/Margin/MainVBox/ViewsContainer/BannerView/BannerDetailsPanel" unique_id=2052279270]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="DetVBox" type="VBoxContainer" parent="Window/Margin/MainVBox/ViewsContainer/BannerView/BannerDetailsPanel/DetMargin" unique_id=2144045480]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BannerNameLabel" type="Label" parent="Window/Margin/MainVBox/ViewsContainer/BannerView/BannerDetailsPanel/DetMargin/DetVBox" unique_id=1953433481]
+modulate = Color(0.992157, 0.878431, 0.278431, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+
+[node name="BannerDescLabel" type="RichTextLabel" parent="Window/Margin/MainVBox/ViewsContainer/BannerView/BannerDetailsPanel/DetMargin/DetVBox" unique_id=2100557228]
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="PoolPreviewGrid" type="HFlowContainer" parent="Window/Margin/MainVBox/ViewsContainer/BannerView/BannerDetailsPanel/DetMargin/DetVBox" unique_id=1549691228]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+
+[node name="SummonButtons" type="HBoxContainer" parent="Window/Margin/MainVBox/ViewsContainer/BannerView/BannerDetailsPanel/DetMargin/DetVBox" unique_id=709179499]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="BtnSummon1" type="Button" parent="Window/Margin/MainVBox/ViewsContainer/BannerView/BannerDetailsPanel/DetMargin/DetVBox/SummonButtons" unique_id=1700155547]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SIGN 1x (100z)"
+
+[node name="BtnSummon10" type="Button" parent="Window/Margin/MainVBox/ViewsContainer/BannerView/BannerDetailsPanel/DetMargin/DetVBox/SummonButtons" unique_id=1079040122]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SIGN 10x (900z)"
+
+[node name="ContractView" type="VBoxContainer" parent="Window/Margin/MainVBox/ViewsContainer" unique_id=82191572]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="ContractPrompt" type="Label" parent="Window/Margin/MainVBox/ViewsContainer/ContractView" unique_id=135641399]
+modulate = Color(0.992157, 0.878431, 0.278431, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "SIGN THE GUILD CONTRACT BELOW!"
+horizontal_alignment = 1
+
+[node name="SignaturePad" type="ColorRect" parent="Window/Margin/MainVBox/ViewsContainer/ContractView" unique_id=1967462969]
+custom_minimum_size = Vector2(520, 200)
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 4
+color = Color(0.996078, 0.952941, 0.780392, 1)
+
+[node name="HintSignLabel" type="Label" parent="Window/Margin/MainVBox/ViewsContainer/ContractView/SignaturePad" unique_id=678599493]
+modulate = Color(0, 0, 0, 0.266667)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -99.5
+offset_top = -11.5
+offset_right = 99.5
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+text = "(Draw your signature here)"
+
+[node name="ContractActions" type="HBoxContainer" parent="Window/Margin/MainVBox/ViewsContainer/ContractView" unique_id=1742251384]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="BtnCancelSign" type="Button" parent="Window/Margin/MainVBox/ViewsContainer/ContractView/ContractActions" unique_id=785153282]
+custom_minimum_size = Vector2(120, 42)
+layout_mode = 2
+text = "BACK"
+
+[node name="BtnClearSign" type="Button" parent="Window/Margin/MainVBox/ViewsContainer/ContractView/ContractActions" unique_id=1379583714]
+custom_minimum_size = Vector2(120, 42)
+layout_mode = 2
+text = "CLEAR"
+
+[node name="BtnSubmitSign" type="Button" parent="Window/Margin/MainVBox/ViewsContainer/ContractView/ContractActions" unique_id=241575625]
+custom_minimum_size = Vector2(240, 42)
+layout_mode = 2
+text = "STAMP & SEND CONTRACT!"
+
+[node name="RevealView" type="VBoxContainer" parent="Window/Margin/MainVBox/ViewsContainer" unique_id=2071287728]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="RevealStatusLabel" type="Label" parent="Window/Margin/MainVBox/ViewsContainer/RevealView" unique_id=25889741]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "SOMEONE IS AT THE DOOR..."
+horizontal_alignment = 1
+
+[node name="DoorStage" type="PanelContainer" parent="Window/Margin/MainVBox/ViewsContainer/RevealView" unique_id=257780549]
+custom_minimum_size = Vector2(420, 260)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 3
+
+[node name="DoorOverlay" type="ColorRect" parent="Window/Margin/MainVBox/ViewsContainer/RevealView/DoorStage" unique_id=2106006586]
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.117647, 0.160784, 0.231373, 1)
+
+[node name="SingleRevealBox" type="VBoxContainer" parent="Window/Margin/MainVBox/ViewsContainer/RevealView" unique_id=1960423652]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="PullCounterLabel" type="Label" parent="Window/Margin/MainVBox/ViewsContainer/RevealView/SingleRevealBox" unique_id=1973884036]
+modulate = Color(0.580392, 0.639216, 0.721569, 1)
+layout_mode = 2
+text = "1 / 10"
+horizontal_alignment = 1
+
+[node name="RevealSprite" type="TextureRect" parent="Window/Margin/MainVBox/ViewsContainer/RevealView/SingleRevealBox" unique_id=1377635670]
+custom_minimum_size = Vector2(160, 160)
+layout_mode = 2
+size_flags_horizontal = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RevealStarsLabel" type="Label" parent="Window/Margin/MainVBox/ViewsContainer/RevealView/SingleRevealBox" unique_id=52527464]
+modulate = Color(0.992157, 0.878431, 0.278431, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+
+[node name="RevealNameLabel" type="Label" parent="Window/Margin/MainVBox/ViewsContainer/RevealView/SingleRevealBox" unique_id=301135757]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="RevealTagLabel" type="Label" parent="Window/Margin/MainVBox/ViewsContainer/RevealView/SingleRevealBox" unique_id=2017575921]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+
+[node name="SummaryGrid" type="GridContainer" parent="Window/Margin/MainVBox/ViewsContainer/RevealView" unique_id=1513024915]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 3
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+columns = 5
+
+[node name="RevealControls" type="HBoxContainer" parent="Window/Margin/MainVBox/ViewsContainer/RevealView" unique_id=482826487]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="BtnNextReveal" type="Button" parent="Window/Margin/MainVBox/ViewsContainer/RevealView/RevealControls" unique_id=1427723617]
+custom_minimum_size = Vector2(200, 44)
+layout_mode = 2
+text = "NEXT RECRUIT >>"
+
+[node name="BtnSkipAll" type="Button" parent="Window/Margin/MainVBox/ViewsContainer/RevealView/RevealControls" unique_id=223873456]
+custom_minimum_size = Vector2(180, 44)
+layout_mode = 2
+text = "SKIP TO SUMMARY"
+
+[node name="BtnRevealDone" type="Button" parent="Window/Margin/MainVBox/ViewsContainer/RevealView/RevealControls" unique_id=1445502317]
+visible = false
+custom_minimum_size = Vector2(180, 44)
+layout_mode = 2
+text = "DONE"

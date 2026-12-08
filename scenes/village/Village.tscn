@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" uid="uid://cr4k0dk4nfd1v" path="res://scenes/ui/HousePanel.tscn" id="2_3ml0v"]
 [ext_resource type="PackedScene" uid="uid://o23pw4mxw622" path="res://scenes/ui/ForgePanel.tscn" id="3_xgsbv"]
 [ext_resource type="PackedScene" uid="uid://fqwpqikmikrt" path="res://scenes/ui/GuildPanel.tscn" id="4_ukvv3"]
+[ext_resource type="PackedScene" uid="uid://bhverashnjcfs" path="res://scenes/ui/BarracksPanel.tscn" id="5_6oe71"]
+[ext_resource type="PackedScene" uid="uid://ceduv7ajmp8bx" path="res://scripts/resources/GachaPanel.tscn" id="6_lk24f"]
 
 [node name="Village" type="Node2D" unique_id=1896241077]
 script = ExtResource("1_la4qw")
@@ -197,5 +199,13 @@ visible = false
 layout_mode = 1
 
 [node name="GuildPanel" parent="HUD/UIRoot/ModalContainer" unique_id=992192432 instance=ExtResource("4_ukvv3")]
+visible = false
+layout_mode = 1
+
+[node name="BarracksPanel" parent="HUD/UIRoot/ModalContainer" unique_id=822366712 instance=ExtResource("5_6oe71")]
+visible = false
+layout_mode = 1
+
+[node name="GachaPanel" parent="HUD/UIRoot/ModalContainer" unique_id=1356582340 instance=ExtResource("6_lk24f")]
 visible = false
 layout_mode = 1

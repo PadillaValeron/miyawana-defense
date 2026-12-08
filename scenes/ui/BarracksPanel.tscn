@@ -1,0 +1,277 @@
+[gd_scene format=3 uid="uid://bhverashnjcfs"]
+
+[ext_resource type="Script" uid="uid://cw0ogymfeynsi" path="res://scenes/ui/BarracksPanel.gd" id="1_script"]
+
+[node name="BarracksPanel" type="Control" unique_id=822366712]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Backdrop" type="ColorRect" parent="." unique_id=318901783]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.0588235, 0.0901961, 0.164706, 0.901961)
+
+[node name="Window" type="PanelContainer" parent="." unique_id=1448086480]
+custom_minimum_size = Vector2(1140, 650)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -570.0
+offset_top = -325.0
+offset_right = 570.0
+offset_bottom = 325.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="Window" unique_id=416233753]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 18
+
+[node name="MainVBox" type="VBoxContainer" parent="Window/Margin" unique_id=574725346]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Window/Margin/MainVBox" unique_id=904181825]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="Window/Margin/MainVBox/Header" unique_id=981542217]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "BARRACKS - SQUAD PREPARATION"
+
+[node name="MissionNameLabel" type="Label" parent="Window/Margin/MainVBox/Header" unique_id=383859950]
+modulate = Color(0.992157, 0.878431, 0.278431, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Mission: ..."
+
+[node name="BodySplit" type="HBoxContainer" parent="Window/Margin/MainVBox" unique_id=1275992927]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="SquadPanel" type="PanelContainer" parent="Window/Margin/MainVBox/BodySplit" unique_id=941379487]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
+
+[node name="SquadMargin" type="MarginContainer" parent="Window/Margin/MainVBox/BodySplit/SquadPanel" unique_id=1923944329]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 14
+
+[node name="SquadVBox" type="VBoxContainer" parent="Window/Margin/MainVBox/BodySplit/SquadPanel/SquadMargin" unique_id=1932152350]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SquadHeader" type="Label" parent="Window/Margin/MainVBox/BodySplit/SquadPanel/SquadMargin/SquadVBox" unique_id=1066747540]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "SQUAD SETUP (SLOT 1 = VANGUARD)"
+horizontal_alignment = 1
+
+[node name="SlotsRow" type="HBoxContainer" parent="Window/Margin/MainVBox/BodySplit/SquadPanel/SquadMargin/SquadVBox" unique_id=2111417205]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="DetailsPanel" type="PanelContainer" parent="Window/Margin/MainVBox/BodySplit" unique_id=320794479]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="DetMargin" type="MarginContainer" parent="Window/Margin/MainVBox/BodySplit/DetailsPanel" unique_id=472746314]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 14
+
+[node name="DetVBox" type="VBoxContainer" parent="Window/Margin/MainVBox/BodySplit/DetailsPanel/DetMargin" unique_id=1304531406]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HeroHeader" type="HBoxContainer" parent="Window/Margin/MainVBox/BodySplit/DetailsPanel/DetMargin/DetVBox" unique_id=2131456359]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HeroPortraitRect" type="TextureRect" parent="Window/Margin/MainVBox/BodySplit/DetailsPanel/DetMargin/DetVBox/HeroHeader" unique_id=609978042]
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HeroNameLabel" type="Label" parent="Window/Margin/MainVBox/BodySplit/DetailsPanel/DetMargin/DetVBox/HeroHeader" unique_id=72218112]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "Select a Slot"
+autowrap_mode = 2
+
+[node name="StatsLabel" type="RichTextLabel" parent="Window/Margin/MainVBox/BodySplit/DetailsPanel/DetMargin/DetVBox" unique_id=26768518]
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="BtnFullStats" type="Button" parent="Window/Margin/MainVBox/BodySplit/DetailsPanel/DetMargin/DetVBox" unique_id=1690692594]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+text = "FULL STATS / DETAILS"
+
+[node name="TraitsLabel" type="Label" parent="Window/Margin/MainVBox/BodySplit/DetailsPanel/DetMargin/DetVBox" unique_id=57966042]
+modulate = Color(0.992157, 0.878431, 0.278431, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "TRAITS (PASSIVES):"
+
+[node name="TraitsRow" type="HBoxContainer" parent="Window/Margin/MainVBox/BodySplit/DetailsPanel/DetMargin/DetVBox" unique_id=101190846]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SkillLabel" type="RichTextLabel" parent="Window/Margin/MainVBox/BodySplit/DetailsPanel/DetMargin/DetVBox" unique_id=422466761]
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="WeaponHeader" type="Label" parent="Window/Margin/MainVBox/BodySplit/DetailsPanel/DetMargin/DetVBox" unique_id=1934995982]
+modulate = Color(0.984314, 0.572549, 0.235294, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "EQUIPPED WEAPON (Click to change):"
+
+[node name="BtnWeaponSlot" type="Button" parent="Window/Margin/MainVBox/BodySplit/DetailsPanel/DetMargin/DetVBox" unique_id=470918299]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_vertical = 10
+
+[node name="FooterBar" type="HBoxContainer" parent="Window/Margin/MainVBox" unique_id=2060807958]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="BtnBack" type="Button" parent="Window/Margin/MainVBox/FooterBar" unique_id=1007356813]
+custom_minimum_size = Vector2(180, 44)
+layout_mode = 2
+text = "BACK / CANCEL"
+
+[node name="BtnOptimize" type="Button" parent="Window/Margin/MainVBox/FooterBar" unique_id=970700531]
+custom_minimum_size = Vector2(180, 44)
+layout_mode = 2
+text = "OPTIMIZE GEAR"
+
+[node name="BtnStartMission" type="Button" parent="Window/Margin/MainVBox/FooterBar" unique_id=760537252]
+custom_minimum_size = Vector2(260, 44)
+layout_mode = 2
+text = "START MISSION"
+
+[node name="PickerPopup" type="PanelContainer" parent="." unique_id=1650367]
+visible = false
+custom_minimum_size = Vector2(580, 440)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -290.0
+offset_top = -220.0
+offset_right = 290.0
+offset_bottom = 220.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PickerMargin" type="MarginContainer" parent="PickerPopup" unique_id=343018655]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="PickerVBox" type="VBoxContainer" parent="PickerPopup/PickerMargin" unique_id=1476765593]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PickerTitle" type="Label" parent="PickerPopup/PickerMargin/PickerVBox" unique_id=953921376]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "SELECT"
+horizontal_alignment = 1
+
+[node name="PickerScroll" type="ScrollContainer" parent="PickerPopup/PickerMargin/PickerVBox" unique_id=1036919383]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="PickerList" type="VBoxContainer" parent="PickerPopup/PickerMargin/PickerVBox/PickerScroll" unique_id=248064731]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="BtnClosePicker" type="Button" parent="PickerPopup/PickerMargin/PickerVBox" unique_id=2131340428]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "CANCEL"
+
+[node name="FullStatsPopup" type="PanelContainer" parent="." unique_id=1539962855]
+visible = false
+custom_minimum_size = Vector2(520, 380)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -190.0
+offset_right = 260.0
+offset_bottom = 190.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="StatsMargin" type="MarginContainer" parent="FullStatsPopup" unique_id=1434097262]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 18
+
+[node name="StatsVBox" type="VBoxContainer" parent="FullStatsPopup/StatsMargin" unique_id=1510816953]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="FullStatsTitle" type="Label" parent="FullStatsPopup/StatsMargin/StatsVBox" unique_id=707732295]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "TRANSPARENT COMBAT MATH"
+horizontal_alignment = 1
+
+[node name="FullStatsBody" type="RichTextLabel" parent="FullStatsPopup/StatsMargin/StatsVBox" unique_id=1063327221]
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+
+[node name="BtnCloseStats" type="Button" parent="FullStatsPopup/StatsMargin/StatsVBox" unique_id=1986328611]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "CLOSE"

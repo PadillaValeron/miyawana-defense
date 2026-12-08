@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GachaBannerData" format=3 uid="uid://dtkccaptocitv"]
+
+[ext_resource type="Script" uid="uid://dvqp42tfbonxq" path="res://scripts/resources/HunterData.gd" id="1_wmvrc"]
+[ext_resource type="Resource" uid="uid://xdadqcx6x80s" path="res://data/Hunters/Kisaki.tres" id="2_fvl0v"]
+[ext_resource type="Script" uid="uid://c0j6bhohtl33s" path="res://scripts/resources/GachaBannerData.gd" id="2_srtqk"]
+[ext_resource type="Resource" uid="uid://blw8wuixlmoib" path="res://data/Hunters/Generic_hunter.tres" id="3_uycu3"]
+[ext_resource type="Resource" uid="uid://dn8lfa3arl7b3" path="res://data/Hunters/Bow_hunter.tres" id="4_4axla"]
+[ext_resource type="Resource" uid="uid://b7e6g3lagp0w7" path="res://data/Hunters/Hammer_hunter.tres" id="5_j5dni"]
+
+[resource]
+script = ExtResource("2_srtqk")
+hunter_pool = Array[ExtResource("1_wmvrc")]([ExtResource("3_uycu3"), ExtResource("4_4axla"), ExtResource("5_j5dni"), ExtResource("2_fvl0v")])
+featured_hunters = Array[ExtResource("1_wmvrc")]([ExtResource("2_fvl0v")])
+metadata/_custom_type_script = "uid://c0j6bhohtl33s"

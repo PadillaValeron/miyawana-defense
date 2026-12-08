@@ -35,6 +35,8 @@ extends Node2D
 @onready var house_panel: HousePanel = get_node_or_null("HUD/UIRoot/ModalContainer/HousePanel")
 @onready var forge_panel: ForgePanel = get_node_or_null("HUD/UIRoot/ModalContainer/ForgePanel")
 @onready var guild_panel: GuildPanel = get_node_or_null("HUD/UIRoot/ModalContainer/GuildPanel")
+@onready var barracks_panel: BarracksPanel = get_node_or_null("HUD/UIRoot/ModalContainer/BarracksPanel")
+@onready var gacha_panel: GachaPanel = get_node_or_null("HUD/UIRoot/ModalContainer/GachaPanel")
 
 # Camera Panning
 var is_dragging: bool = false
@@ -53,6 +55,12 @@ func _ready() -> void:
 	if guild_panel:
 		guild_panel.visible = false
 		guild_panel.quest_accepted.connect(_on_quest_accepted)
+	if barracks_panel:
+		barracks_panel.visible = false
+		barracks_panel.back_pressed.connect(func(): if guild_panel: guild_panel.open_panel())
+		barracks_panel.mission_started.connect(_on_deploy_to_battle_pressed)
+	if gacha_panel:
+		gacha_panel.visible = false
 	# 1. Connect Top Bar to GameManager
 	GameManager.zenny_changed.connect(_on_zenny_changed)
 	GameManager.acorns_changed.connect(_on_acorns_changed)
@@ -104,7 +112,7 @@ func _on_materials_changed() -> void:
 # ==============================================================================
 
 func is_any_modal_open() -> bool:
-	return info_popup.visible or (house_panel != null and house_panel.visible) or (forge_panel != null and forge_panel.visible) or (guild_panel != null and guild_panel.visible)
+	return info_popup.visible or (house_panel != null and house_panel.visible) or (forge_panel != null and forge_panel.visible) or (guild_panel != null and guild_panel.visible) or (barracks_panel != null and barracks_panel.visible) or (gacha_panel != null and gacha_panel.visible)
 
 func get_min_cam_x() -> float:
 	return get_viewport_rect().size.x / (2.0 * camera.zoom.x)
@@ -176,7 +184,8 @@ func _on_building_clicked(zone_id: String) -> void:
 			if guild_panel:
 				guild_panel.open_panel()
 		"gacha":
-			open_placeholder_modal("TAVERN RECRUITMENT", "Coming Next: Spend Zenny/Tickets to recruit new Hunters and unlock Dupe Passive Traits!")
+			if gacha_panel:
+				gacha_panel.open_panel()
 
 func open_placeholder_modal(title: String, desc: String) -> void:
 	modal_title.text = title
@@ -191,10 +200,17 @@ func close_all_modals() -> void:
 		forge_panel.visible = false
 	if guild_panel:
 		guild_panel.visible = false
+	if barracks_panel:
+		barracks_panel.visible = false
+	if gacha_panel:
+		gacha_panel.visible = false
 
 func _on_deploy_to_battle_pressed() -> void:
 	GameManager.save_game()
 	get_tree().change_scene_to_file(combat_scene_path)
 
 func _on_quest_accepted(_mission: MissionData) -> void:
-	_on_deploy_to_battle_pressed()
+	if barracks_panel:
+		barracks_panel.open_panel()
+	else:
+		_on_deploy_to_battle_pressed()

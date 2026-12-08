@@ -19,6 +19,13 @@ enum PendingOrder { NONE, OFFENSE, RETREAT, TARGET, SKILL_TARGET }
 @export var floating_text_scene: PackedScene
 @export var loot_drop_scene: PackedScene
 
+@export_group("Squad Prefabs")
+@export var hunter_scene: PackedScene
+@export var hunter_portrait_scene: PackedScene
+@export var skill_button_scene: PackedScene
+
+@onready var hunters_container: Node2D = $Entities/Hunters
+
 # World & Spawner nodes
 @onready var world_dark_overlay: ColorRect = $WorldDarkOverlay
 @onready var monsters_container: Node2D = $Entities/Monsters
@@ -91,9 +98,8 @@ func _ready() -> void:
 	Engine.time_scale = 1.0
 	add_to_group("combat_arena")
 	
-	for node in get_tree().get_nodes_in_group("hunters"):
-		if node is Hunter:
-			active_hunters.append(node)
+# 1. Dynamically spawn the active squad chosen in Barracks (or keep editor fallback)
+	spawn_squad_from_manager()
 			
 	for h in active_hunters:
 		if h.data:
@@ -158,6 +164,59 @@ func _ready() -> void:
 		if GameManager.selected_mission != null:
 			wave_manager.mission_data = GameManager.selected_mission
 		wave_manager.start_mission(self)
+
+func spawn_squad_from_manager() -> void:
+	if hunter_scene and hunter_portrait_scene and skill_button_scene and not GameManager.active_squad_ids.is_empty():
+		# Determine exact ground floor Y from GuildGate (or existing static hunter)
+		var floor_y: float = 950.0
+		var gate_ref: GuildGate = get_tree().get_first_node_in_group("guild_gate") as GuildGate
+		if is_instance_valid(gate_ref):
+			floor_y = gate_ref.global_position.y
+		elif hunters_container.get_child_count() > 0:
+			floor_y = hunters_container.get_child(0).global_position.y
+			
+		# Immediately remove static editor placeholders from SceneTree & Groups
+		for child in hunters_container.get_children():
+			hunters_container.remove_child(child)
+			child.queue_free()
+		for child in squad_portraits_container.get_children():
+			squad_portraits_container.remove_child(child)
+			child.queue_free()
+		for child in skills_bar_container.get_children():
+			skills_bar_container.remove_child(child)
+			child.queue_free()
+			
+		# Spawn Slot 1 at Vanguard (X=480) down to Slot 4 at Rearguard (X=240)
+		for i in range(GameManager.active_squad_ids.size()):
+			var h_id: String = GameManager.active_squad_ids[i]
+			var h_data: HunterData = GameManager.get_hunter_data(h_id)
+			if not h_data:
+				continue
+				
+			# 1. Spawn Hunter entity
+			var h: Hunter = hunter_scene.instantiate()
+			h.data = h_data
+			h.position = Vector2(480.0 - (i * 80.0), floor_y)
+			if not h.is_in_group("hunters"):
+				h.add_to_group("hunters")
+			hunters_container.add_child(h)
+			h.equip_weapon(GameManager.get_equipped_weapon_for_hunter(h_id))
+			active_hunters.append(h)
+			
+			# 2. Spawn live Patapon Mirror Portrait
+			var portrait: HunterPortrait = hunter_portrait_scene.instantiate()
+			portrait.target_hunter = h
+			squad_portraits_container.add_child(portrait)
+			
+			# 3. Spawn Liquid Cooldown Skill Button
+			var skill_btn: SkillButton = skill_button_scene.instantiate()
+			skill_btn.target_hunter = h
+			skills_bar_container.add_child(skill_btn)
+	else:
+		# Fallback for standalone F6 testing without Village
+		for node in get_tree().get_nodes_in_group("hunters"):
+			if node is Hunter:
+				active_hunters.append(node)
 
 func _physics_process(_delta: float) -> void:
 	sort_monster_cards_by_distance()
