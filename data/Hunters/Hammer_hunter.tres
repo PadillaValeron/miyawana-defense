@@ -6,6 +6,8 @@
 [ext_resource type="Texture2D" uid="uid://cn21jmacem803" path="res://assets/sprites/hunters/Test_hammer/Hammer_faint.png" id="3_qqh8f"]
 [ext_resource type="Texture2D" uid="uid://b7x2m545sgg6u" path="res://assets/sprites/hunters/Test_hammer/Hammer_hurt.png" id="4_ne0aj"]
 [ext_resource type="Texture2D" uid="uid://mgrgqjj6sqgn" path="res://assets/sprites/hunters/Test_hammer/Hammer_idle.png" id="5_u3gyb"]
+[ext_resource type="Script" uid="uid://cw2rkvkaxdhi6" path="res://scripts/resources/TraitData.gd" id="7_u3gyb"]
+[ext_resource type="Script" uid="uid://dp66m3neoveyk" path="res://scripts/resources/Traits/ChargeTrait.gd" id="8_u3gyb"]
 
 [sub_resource type="Resource" id="Resource_wygke"]
 script = ExtResource("1_qqh8f")
@@ -13,6 +15,10 @@ forward_slam_offset = 350.0
 inner_radius = 350.0
 outer_radius = 500.0
 metadata/_custom_type_script = "uid://bqu7iuqdgpttb"
+
+[sub_resource type="Resource" id="Resource_8yui8"]
+script = ExtResource("8_u3gyb")
+metadata/_custom_type_script = "uid://dp66m3neoveyk"
 
 [resource]
 script = ExtResource("1_7c3wq")
@@ -30,4 +36,5 @@ texture_idle = ExtResource("5_u3gyb")
 texture_hit = ExtResource("4_ne0aj")
 texture_dead = ExtResource("3_qqh8f")
 active_skill = SubResource("Resource_wygke")
+traits = Array[ExtResource("7_u3gyb")]([SubResource("Resource_8yui8")])
 metadata/_custom_type_script = "uid://dvqp42tfbonxq"

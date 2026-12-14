@@ -1,0 +1,160 @@
+[gd_scene format=3 uid="uid://dngx72ra0ixin"]
+
+[ext_resource type="Script" uid="uid://kumry2ah6nmk" path="res://scenes/farm/ExpeditionPanel.gd" id="1_3l7jw"]
+
+[node name="ExpeditionPanel" type="Control" unique_id=934529845]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_3l7jw")
+
+[node name="Backdrop" type="ColorRect" parent="." unique_id=191524996]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.8)
+
+[node name="Window" type="PanelContainer" parent="." unique_id=1385601636]
+custom_minimum_size = Vector2(920, 580)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -460.0
+offset_top = -290.0
+offset_right = 460.0
+offset_bottom = 290.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="Window" unique_id=1862155173]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="MainVBox" type="VBoxContainer" parent="Window/Margin" unique_id=716050912]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Header" type="HBoxContainer" parent="Window/Margin/MainVBox" unique_id=1794333492]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="Window/Margin/MainVBox/Header" unique_id=1891205321]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
+text = "EXPEDITION"
+horizontal_alignment = 1
+
+[node name="BtnClose" type="Button" parent="Window/Margin/MainVBox/Header" unique_id=1366696232]
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+text = " X "
+
+[node name="SelectionView" type="VBoxContainer" parent="Window/Margin/MainVBox" unique_id=314445191]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="PathsList" type="VBoxContainer" parent="Window/Margin/MainVBox/SelectionView" unique_id=176720941]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="SelectionFooter" type="HBoxContainer" parent="Window/Margin/MainVBox/SelectionView" unique_id=554413465]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="BtnCancel" type="Button" parent="Window/Margin/MainVBox/SelectionView/SelectionFooter" unique_id=535408963]
+custom_minimum_size = Vector2(140, 42)
+layout_mode = 2
+text = "CANCEL"
+
+[node name="BtnReroll" type="Button" parent="Window/Margin/MainVBox/SelectionView/SelectionFooter" unique_id=929330524]
+custom_minimum_size = Vector2(200, 42)
+layout_mode = 2
+text = "NEW PATHS (1 Acorn)"
+
+[node name="BtnConfirm" type="Button" parent="Window/Margin/MainVBox/SelectionView/SelectionFooter" unique_id=1682267405]
+custom_minimum_size = Vector2(180, 42)
+layout_mode = 2
+text = "CONFIRM"
+
+[node name="ActiveView" type="VBoxContainer" parent="Window/Margin/MainVBox" unique_id=586002141]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="ActivePathTitle" type="Label" parent="Window/Margin/MainVBox/ActiveView" unique_id=524387450]
+modulate = Color(0.992157, 0.878431, 0.278431, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+
+[node name="ActiveNodesRow" type="HBoxContainer" parent="Window/Margin/MainVBox/ActiveView" unique_id=1106896032]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="ActiveTimerLabel" type="Label" parent="Window/Margin/MainVBox/ActiveView" unique_id=421196826]
+modulate = Color(0.219608, 0.741176, 0.972549, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+
+[node name="ActiveActions" type="HBoxContainer" parent="Window/Margin/MainVBox/ActiveView" unique_id=1211739680]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="BtnRush" type="Button" parent="Window/Margin/MainVBox/ActiveView/ActiveActions" unique_id=2137736295]
+custom_minimum_size = Vector2(260, 44)
+layout_mode = 2
+text = "ACORN RUSH (-10m) - 1 Acorn"
+
+[node name="BtnClaim" type="Button" parent="Window/Margin/MainVBox/ActiveView/ActiveActions" unique_id=1650065274]
+visible = false
+custom_minimum_size = Vector2(220, 44)
+layout_mode = 2
+text = "CLAIM REWARDS!"
+
+[node name="RewardsView" type="VBoxContainer" parent="Window/Margin/MainVBox" unique_id=1457804969]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="RewardsTitle" type="Label" parent="Window/Margin/MainVBox/RewardsView" unique_id=1539873777]
+modulate = Color(0.290196, 0.870588, 0.501961, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "EXPEDITION COMPLETE! LOOT GAINED:"
+horizontal_alignment = 1
+
+[node name="RewardsBody" type="RichTextLabel" parent="Window/Margin/MainVBox/RewardsView" unique_id=1117795756]
+custom_minimum_size = Vector2(520, 180)
+layout_mode = 2
+size_flags_horizontal = 4
+bbcode_enabled = true
+fit_content = true
+
+[node name="BtnRewardsDone" type="Button" parent="Window/Margin/MainVBox/RewardsView" unique_id=1140370018]
+custom_minimum_size = Vector2(180, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "AWESOME!"

@@ -1,9 +1,9 @@
 class_name DamageCalculator
 extends RefCounted
 
-## Full Monster Hunter-inspired Damage & Stun Formula (Hunter -> Monster)
+## Full Monster Hunter-inspired Damage, Stun & Trait Modifier Formula
 static func calculate_hunter_attack(hunter: Hunter, target: Node2D, skill_multiplier: float = 1.0, stun_multiplier: float = 1.0, bonus_stun: float = 0.0) -> Dictionary:
-	var hunter_atk: float = hunter.data.base_attack if (hunter and hunter.data) else 10.0
+	var hunter_atk: float = hunter.get_effective_base_attack() if hunter else 10.0
 	var weapon: WeaponData = hunter.equipped_weapon if hunter else null
 	
 	var weapon_atk: float = 0.0
@@ -52,7 +52,7 @@ static func calculate_hunter_attack(hunter: Hunter, target: Node2D, skill_multip
 	elif phys_res <= 0.7:
 		effectiveness = "resist"
 		
-	return {
+	var result: Dictionary = {
 		"physical": final_physical,
 		"elemental": final_elemental,
 		"element_type": elem_label,
@@ -62,19 +62,21 @@ static func calculate_hunter_attack(hunter: Hunter, target: Node2D, skill_multip
 		"is_crit": is_crit,
 		"is_feeble": is_feeble
 	}
+	
+	# Let active Hunter Traits modify damage (e.g. Combo Star, Berserker, Brute Weapon, Charge!)
+	if hunter:
+		for t in hunter.active_traits:
+			t.modify_outgoing_damage(hunter, target, result)
+		result["total"] = float(result["physical"] + result["elemental"])
+		
+	return result
 
-## Monster Hunter / RPG Armor Mitigation Formula (Monster -> Hunter)
 static func calculate_damage_to_hunter(raw_damage: float, hunter: Hunter) -> float:
 	if raw_damage <= 0.0 or not is_instance_valid(hunter):
 		return 0.0
-		
-	var total_defense: float = hunter.get_total_defense()
-	total_defense = max(-50.0, total_defense)
-	
+	var total_defense: float = max(-50.0, hunter.get_total_defense())
 	var mitigation: float = 100.0 / (100.0 + total_defense)
 	var final_damage: float = raw_damage * mitigation
-	
 	if hunter.damage_reduction_percent > 0.0:
 		final_damage *= clampf(1.0 - hunter.damage_reduction_percent, 0.0, 1.0)
-		
 	return max(1.0, final_damage)

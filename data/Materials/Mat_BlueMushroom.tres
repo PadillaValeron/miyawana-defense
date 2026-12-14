@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MaterialData" format=3 uid="uid://c8no0v1qdtcfa"]
+
+[ext_resource type="Script" uid="uid://dw5curryqisfl" path="res://scripts/resources/MaterialData.gd" id="1_ubdcc"]
+
+[resource]
+script = ExtResource("1_ubdcc")
+id = "mat_blue_mushroom"
+material_name = "Blue Mushroom"
+category = 2
+metadata/_custom_type_script = "uid://dw5curryqisfl"

@@ -5,6 +5,7 @@
 [ext_resource type="Resource" uid="uid://c4y3kduw6lah4" path="res://data/Weapons/test/TestFireGS.tres" id="2_ldt86"]
 [ext_resource type="Texture2D" uid="uid://ycxppv04fie1" path="res://assets/sprites/hunters/generic_hunter/generic_hunter_hit.png" id="3_ijuco"]
 [ext_resource type="Texture2D" uid="uid://blktjk44lqx8t" path="res://assets/sprites/hunters/generic_hunter/generic_hunter_idle.png" id="4_emut5"]
+[ext_resource type="Script" uid="uid://cw2rkvkaxdhi6" path="res://scripts/resources/TraitData.gd" id="6_ldt86"]
 
 [sub_resource type="Resource" id="Resource_xt3ky"]
 script = ExtResource("1_3jvy7")

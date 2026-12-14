@@ -20,8 +20,10 @@ var arc_height: float = 110.0
 var elapsed: float = 0.0
 var is_launched: bool = false
 
+var shooter_hunter: Hunter = null
+
 ## Used by Hunters (custom_arc_height = -1 uses automatic distance-based arc)
-func launch(from_pos: Vector2, target: Node2D, dmg_payload: Dictionary, kb_force: float, shooter_x: float, speed: float = 950.0, custom_arc_height: float = -1.0) -> void:
+func launch(from_pos: Vector2, target: Node2D, dmg_payload: Dictionary, kb_force: float, shooter_x: float, speed: float = 950.0, custom_arc_height: float = -1.0, shooter_hunter = null) -> void:
 	is_enemy_projectile = false
 	damage_info = dmg_payload
 	init_flight(from_pos, target, kb_force, shooter_x, speed, custom_arc_height)
@@ -103,9 +105,11 @@ func deliver_impact() -> void:
 	if is_target_still_valid() and target_node.has_method("receive_hit"):
 		if is_enemy_projectile:
 			if target_node is Hunter:
-				target_node.receive_hit(raw_enemy_damage, knockback_force, attacker_origin_x, is_launch_hit, launch_height)
+				target_node.receive_hit(raw_enemy_damage, knockback_force, attacker_origin_x, is_launch_hit, launch_height, true)
 			elif target_node is GuildGate:
 				target_node.receive_hit(raw_enemy_damage)
 		else:
 			target_node.receive_hit(damage_info, knockback_force, attacker_origin_x)
+			if is_instance_valid(shooter_hunter):
+				shooter_hunter.notify_hit_dealt(target_node, damage_info)
 	queue_free()

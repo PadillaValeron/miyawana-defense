@@ -212,11 +212,21 @@ func spawn_squad_from_manager() -> void:
 			var skill_btn: SkillButton = skill_button_scene.instantiate()
 			skill_btn.target_hunter = h
 			skills_bar_container.add_child(skill_btn)
+		
 	else:
 		# Fallback for standalone F6 testing without Village
 		for node in get_tree().get_nodes_in_group("hunters"):
 			if node is Hunter:
 				active_hunters.append(node)
+		# Initialize all unlocked Traits with full squad visibility!
+	for h in active_hunters:
+		h.init_traits(active_hunters)
+		h.fainted.connect(_on_hunter_fainted)
+
+func _on_hunter_fainted(fainted_hunter: Hunter) -> void:
+	for h in active_hunters:
+		if is_instance_valid(h):
+			h.notify_ally_fainted(fainted_hunter)
 
 func _physics_process(_delta: float) -> void:
 	sort_monster_cards_by_distance()

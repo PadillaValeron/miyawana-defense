@@ -5,16 +5,26 @@ enum State { IDLE_WALK, ATTACKING, ACTING, LAUNCHED, FAINTED, CELEBRATING }
 enum FaceState { IDLE, HIT, DEAD }
 enum CommandState { OFFENSIVE, RETREAT, FOCUS }
 
+signal fainted(hunter: Hunter)
+
 @export var data: HunterData
-@export var guard_leash_range: float = 1000
+@export var guard_leash_range: float = 220.0
 
 @onready var visual_root: Node2D = $VisualRoot
 @onready var sprite: Sprite2D = $VisualRoot/CharacterSprite
 
+# Runtime Stats (isolated from .tres so buffs never mutate files!)
 var current_health: float = 100.0
 var equipped_weapon: WeaponData = null
+var bonus_attack: float = 0.0
+var attack_multiplier: float = 1.0
 var bonus_defense: float = 0.0
+var speed_multiplier: float = 1.0
 var damage_reduction_percent: float = 0.0
+
+# Active cloned Traits for this battle
+var active_traits: Array[TraitData] = []
+var squad_ref: Array[Hunter] = []
 
 var current_state: State = State.IDLE_WALK
 var current_command: CommandState = CommandState.OFFENSIVE
@@ -51,6 +61,27 @@ func _ready() -> void:
 	set_face(FaceState.IDLE)
 	start_walking_animation()
 
+## Called by CombatArena right after all squad members spawn
+func init_traits(squad: Array[Hunter]) -> void:
+	squad_ref = squad
+	active_traits.clear()
+	if not data:
+		return
+		
+	var pulls: int = GameManager.get_hunter_pull_count(data.id)
+	# Standalone F6 fallback: if testing outside normal save, assume 1 pull (innate traits only)
+	if pulls == 0:
+		pulls = 1
+		
+	for t_res in data.traits:
+		if t_res and t_res.is_unlocked(pulls):
+			# CRITICAL: Duplicate so each hunter gets isolated runtime timers/stacks!
+			var cloned_trait: TraitData = t_res.duplicate()
+			active_traits.append(cloned_trait)
+			
+	for t in active_traits:
+		t.on_combat_start(self, squad_ref)
+
 func create_tracked_tween() -> Tween:
 	active_tweens = active_tweens.filter(func(t): return is_instance_valid(t) and t.is_valid())
 	var t: Tween = create_tween()
@@ -68,6 +99,14 @@ func kill_all_tweens() -> void:
 
 func equip_weapon(new_weapon: WeaponData) -> void:
 	equipped_weapon = new_weapon
+
+func get_effective_base_attack() -> float:
+	var base: float = data.base_attack if data else 10.0
+	return (base + bonus_attack) * attack_multiplier
+
+func get_effective_move_speed() -> float:
+	var spd: float = data.move_speed if data else 100.0
+	return spd * speed_multiplier
 
 func get_total_defense() -> float:
 	var total: float = bonus_defense
@@ -95,6 +134,10 @@ func _physics_process(delta: float) -> void:
 	if skill_cooldown_timer > 0.0:
 		skill_cooldown_timer -= delta
 		
+	# Run Trait frame logic (Charge timers, Combo decay, Evades, etc.)
+	for t in active_traits:
+		t.on_physics_process(self, delta)
+		
 	match current_state:
 		State.IDLE_WALK:
 			handle_combat_ai(delta)
@@ -107,7 +150,7 @@ func _physics_process(delta: float) -> void:
 	position.x = clamp_x_to_arena(position.x)
 
 # ==============================================================================
-# COMBAT AI & TACTICAL ORDERS
+# COMBAT AI & TRAIT TARGETING HOOKS
 # ==============================================================================
 
 func handle_combat_ai(delta: float) -> void:
@@ -122,11 +165,12 @@ func handle_combat_ai(delta: float) -> void:
 func handle_retreat_logic(delta: float) -> void:
 	var left_limit: float = get_left_arena_limit()
 	var my_gate_spot_x: float = left_limit + gate_x_offset
+	var spd: float = get_effective_move_speed()
 	
 	if not has_reached_gate:
 		if position.x > my_gate_spot_x + 10.0:
 			set_facing_direction(-1)
-			position.x -= data.move_speed * delta
+			position.x -= spd * delta
 			resume_walking_animation_if_needed()
 			return
 		else:
@@ -139,7 +183,7 @@ func handle_retreat_logic(delta: float) -> void:
 		current_target = guard_target
 		if position.x > left_limit + guard_leash_range:
 			stop_walking_animation()
-			position.x -= data.move_speed * delta
+			position.x -= spd * delta
 			set_facing_direction(-1)
 			resume_walking_animation_if_needed()
 		else:
@@ -148,7 +192,7 @@ func handle_retreat_logic(delta: float) -> void:
 		current_target = null
 		if position.x > my_gate_spot_x + 10.0:
 			set_facing_direction(-1)
-			position.x -= data.move_speed * delta
+			position.x -= spd * delta
 			resume_walking_animation_if_needed()
 		else:
 			stop_walking_animation()
@@ -156,17 +200,12 @@ func handle_retreat_logic(delta: float) -> void:
 
 func find_monster_in_guard_zone() -> Node2D:
 	var monsters: Array[Node] = get_tree().get_nodes_in_group("monsters")
-	var closest: Node2D = null
-	var min_dist: float = INF
 	var max_allowed_x: float = get_left_arena_limit() + guard_leash_range
+	var candidates: Array[Node2D] = []
 	for m in monsters:
-		if is_instance_valid(m) and m is Node2D:
-			if m.global_position.x <= max_allowed_x:
-				var dist: float = abs(m.global_position.x - global_position.x)
-				if dist < min_dist:
-					min_dist = dist
-					closest = m
-	return closest
+		if is_instance_valid(m) and m is Node2D and m.global_position.x <= max_allowed_x:
+			candidates.append(m)
+	return select_target_from_candidates(candidates)
 
 func handle_focus_logic(delta: float) -> void:
 	if not is_valid_target(focus_target):
@@ -189,18 +228,18 @@ func execute_approach_and_attack(target_node: Node2D, delta: float) -> void:
 	var dir_to_target: int = 1 if target_x > global_position.x else -1
 	set_facing_direction(dir_to_target)
 	
+	var spd: float = get_effective_move_speed()
 	var effective_max_range: float = max(data.min_attack_range + 15.0, data.max_attack_range + range_variance)
 	
 	if distance_to_target > effective_max_range:
-		position.x += data.move_speed * dir_to_target * delta
+		position.x += spd * dir_to_target * delta
 		resume_walking_animation_if_needed()
 	elif distance_to_target < data.min_attack_range:
 		var backpedal_dir: int = -dir_to_target
 		var is_cornered_left: bool = (backpedal_dir < 0 and position.x <= get_left_arena_limit() + 5.0)
 		var is_cornered_right: bool = (backpedal_dir > 0 and position.x >= MAX_ARENA_X - 5.0)
-		
 		if not is_cornered_left and not is_cornered_right:
-			position.x += data.move_speed * backpedal_dir * delta
+			position.x += spd * backpedal_dir * delta
 			resume_walking_animation_if_needed()
 		else:
 			stop_walking_animation()
@@ -216,40 +255,58 @@ func is_valid_target(target_node: Variant) -> bool:
 
 func find_closest_monster() -> Node2D:
 	var monsters: Array[Node] = get_tree().get_nodes_in_group("monsters")
-	var closest: Node2D = null
-	var min_distance: float = INF
+	var candidates: Array[Node2D] = []
 	for m in monsters:
 		if is_instance_valid(m) and m is Node2D:
-			var dist: float = abs(m.global_position.x - global_position.x)
-			if dist < min_distance:
-				min_distance = dist
-				closest = m
+			candidates.append(m)
+	return select_target_from_candidates(candidates)
+
+## Runs Trait filters & priority picks cleanly without touching AI code!
+func select_target_from_candidates(candidates: Array[Node2D]) -> Node2D:
+	if candidates.is_empty():
+		return null
+		
+	var filtered: Array[Node2D] = candidates.duplicate()
+	for t in active_traits:
+		filtered = t.filter_target_candidates(self, filtered)
+	if filtered.is_empty():
+		filtered = candidates # Safety fallback if all filtered out
+		
+	for t in active_traits:
+		var preferred: Node2D = t.pick_preferred_target(self, filtered)
+		if is_valid_target(preferred):
+			return preferred
+			
+	# Default: closest distance
+	var closest: Node2D = null
+	var min_dist: float = INF
+	for m in filtered:
+		var dist: float = abs(m.global_position.x - global_position.x)
+		if dist < min_dist:
+			min_dist = dist
+			closest = m
 	return closest
 
 # ==============================================================================
-# PUBLIC ORDER METHODS & ACTIVE SKILL LIFECYCLE
+# ORDERS & ACTIVE SKILL LIFECYCLE
 # ==============================================================================
 
 func order_offensive() -> void:
-	if current_command == CommandState.OFFENSIVE:
-		return
+	if current_command == CommandState.OFFENSIVE: return
 	current_command = CommandState.OFFENSIVE
 	focus_target = null
 	current_target = null
 
 func order_retreat() -> void:
-	if current_command == CommandState.RETREAT:
-		return
+	if current_command == CommandState.RETREAT: return
 	current_command = CommandState.RETREAT
 	current_target = null
 	focus_target = null
 	has_reached_gate = false
 
 func order_focus(target: Node2D) -> void:
-	if not is_instance_valid(target):
-		return
-	if current_command == CommandState.FOCUS and focus_target == target:
-		return
+	if not is_valid_target(target): return
+	if current_command == CommandState.FOCUS and focus_target == target: return
 	current_command = CommandState.FOCUS
 	focus_target = target
 	current_target = target
@@ -279,16 +336,13 @@ func execute_prepared_skill(target_node: Node2D = null) -> void:
 		else:
 			data.active_skill.execute(self)
 
-func use_active_skill() -> bool:
-	if not can_use_active_skill():
-		return false
-	prepare_active_skill(true)
-	execute_prepared_skill()
-	return true
+# ==============================================================================
+# ATTACKS & HIT NOTIFICATION HOOK
+# ==============================================================================
 
-# ==============================================================================
-# PROCEDURAL ATTACK ANIMATION
-# ==============================================================================
+func notify_hit_dealt(target_node: Node2D, dmg_info: Dictionary) -> void:
+	for t in active_traits:
+		t.on_hit_dealt(self, target_node, dmg_info)
 
 func perform_attack() -> void:
 	if not is_valid_target(current_target) or current_state != State.IDLE_WALK:
@@ -325,6 +379,7 @@ func play_melee_attack() -> void:
 	if is_valid_target(current_target) and current_target.has_method("receive_hit"):
 		var dmg_info: Dictionary = DamageCalculator.calculate_hunter_attack(self, current_target, 1.0)
 		current_target.receive_hit(dmg_info, 15.0, global_position.x)
+		notify_hit_dealt(current_target, dmg_info)
 		
 	var tween_recover: Tween = create_tracked_tween().set_parallel(true)
 	tween_recover.tween_property(visual_root, "position:x", 0.0, 0.15)
@@ -344,6 +399,7 @@ func play_ranged_bow_attack() -> void:
 	if is_valid_target(current_target):
 		var dmg_info: Dictionary = DamageCalculator.calculate_hunter_attack(self, current_target, 1.0)
 		var arrow: Projectile = equipped_weapon.projectile_scene.instantiate()
+		arrow.shooter_hunter = self
 		get_tree().current_scene.add_child(arrow)
 		
 		var spawn_height: float = -float(sprite.texture.get_height()) * 0.55 if sprite.texture else -180.0
@@ -372,14 +428,12 @@ func get_facing_scale_x() -> float:
 	return float(facing_direction)
 
 func set_facing_direction(dir: int) -> void:
-	if dir == 0 or dir == facing_direction:
-		return
+	if dir == 0 or dir == facing_direction: return
 	facing_direction = sign(dir)
 	update_facing_visuals()
 
 func update_facing_visuals() -> void:
-	if not data:
-		return
+	if not data: return
 	if facing_direction == -1 and data.texture_idle_left != null:
 		visual_root.scale.x = 1.0
 		sprite.texture = data.texture_idle_left
@@ -388,18 +442,13 @@ func update_facing_visuals() -> void:
 		set_face(FaceState.IDLE)
 
 func set_face(face_state: FaceState) -> void:
-	if not data:
-		return
+	if not data: return
 	match face_state:
 		FaceState.IDLE:
-			if facing_direction == -1 and data.texture_idle_left != null:
-				sprite.texture = data.texture_idle_left
-			else:
-				sprite.texture = data.texture_idle
-		FaceState.HIT:
-			sprite.texture = data.texture_hit
-		FaceState.DEAD:
-			sprite.texture = data.texture_dead
+			if facing_direction == -1 and data.texture_idle_left != null: sprite.texture = data.texture_idle_left
+			else: sprite.texture = data.texture_idle
+		FaceState.HIT:  sprite.texture = data.texture_hit
+		FaceState.DEAD: sprite.texture = data.texture_dead
 
 func set_custom_face(face_key: String) -> void:
 	if data and data.special_faces.has(face_key):
@@ -409,10 +458,8 @@ func set_highlight(active: bool) -> void:
 	z_index = 50 if active else 0
 
 func start_walking_animation() -> void:
-	if current_state != State.IDLE_WALK:
-		return
-	if walk_tween and walk_tween.is_valid():
-		walk_tween.kill()
+	if current_state != State.IDLE_WALK: return
+	if walk_tween and walk_tween.is_valid(): walk_tween.kill()
 	walk_tween = create_tween().set_loops()
 	walk_tween.tween_property(visual_root, "rotation_degrees", 3.0, 0.25).set_trans(Tween.TRANS_SINE)
 	walk_tween.tween_property(visual_root, "rotation_degrees", -3.0, 0.25).set_trans(Tween.TRANS_SINE)
@@ -420,8 +467,7 @@ func start_walking_animation() -> void:
 	walk_tween.parallel().tween_property(visual_root, "scale:y", 1.0, 0.25)
 
 func stop_walking_animation() -> void:
-	if walk_tween and walk_tween.is_valid():
-		walk_tween.kill()
+	if walk_tween and walk_tween.is_valid(): walk_tween.kill()
 	visual_root.rotation_degrees = 0.0
 	visual_root.scale = Vector2(get_facing_scale_x(), 1.0)
 
@@ -430,14 +476,29 @@ func resume_walking_animation_if_needed() -> void:
 		start_walking_animation()
 
 # ==============================================================================
-# DAMAGE RECEPTIONS (DEFENSE FORMULA + WALL CLAMP + SAFE TWEENS)
+# DAMAGE RECEPTIONS (WITH TRAIT INTERCEPTION FOR PARRY & IMMUNITIES!)
 # ==============================================================================
 
-func receive_hit(damage: float, knockback_force: float = 0.0, attacker_global_x: float = 0.0, is_launch: bool = false, launch_height: float = 120.0) -> void:
+func receive_hit(damage: float, knockback_force: float = 0.0, attacker_global_x: float = 0.0, is_launch: bool = false, launch_height: float = 120.0, is_projectile: bool = false) -> void:
 	if current_state == State.FAINTED or current_state == State.LAUNCHED or current_state == State.CELEBRATING:
 		return
 		
-	var final_damage: float = DamageCalculator.calculate_damage_to_hunter(damage, self)
+	# Run defensive trait interceptors (Parry, Reflect, Knockback Immunity, etc.)
+	var hit_context: Dictionary = {
+		"damage": damage,
+		"knockback": knockback_force,
+		"attacker_x": attacker_global_x,
+		"is_launch": is_launch,
+		"launch_height": launch_height,
+		"is_projectile": is_projectile,
+		"cancelled": false
+	}
+	for t in active_traits:
+		t.on_incoming_hit(self, hit_context)
+		if hit_context["cancelled"]:
+			return # Parried / Dodged!
+			
+	var final_damage: float = DamageCalculator.calculate_damage_to_hunter(hit_context["damage"], self)
 	current_health = max(0.0, current_health - final_damage)
 	
 	if current_health <= 0.0:
@@ -451,23 +512,25 @@ func receive_hit(damage: float, knockback_force: float = 0.0, attacker_global_x:
 		return
 		
 	var push_direction: float = 1.0 if attacker_global_x < global_position.x else -1.0
-	if is_launch:
-		play_launch_reaction(knockback_force, launch_height, push_direction)
-	elif knockback_force > 0.0:
-		play_knockback_reaction(knockback_force, push_direction)
+	var kb: float = hit_context["knockback"]
+	var launch_flag: bool = hit_context["is_launch"]
+	var l_height: float = hit_context["launch_height"]
+	
+	if launch_flag:
+		play_launch_reaction(kb, l_height, push_direction)
+	elif kb > 0.0:
+		play_knockback_reaction(kb, push_direction)
 	else:
 		play_light_hit_reaction(push_direction)
 
 func play_light_hit_reaction(push_direction: float) -> void:
-	if current_state != State.IDLE_WALK:
-		return
+	if current_state != State.IDLE_WALK: return
 	current_state = State.ACTING
 	set_face(FaceState.HIT)
 	
 	var tween = create_tracked_tween()
 	sprite.modulate = Color(3.0, 3.0, 3.0)
 	tween.tween_property(sprite, "modulate", Color(1, 1, 1), 0.15)
-	
 	var lean_angle: float = 8.0 * push_direction
 	tween.parallel().tween_property(visual_root, "scale:y", 1.15, 0.1)
 	tween.parallel().tween_property(visual_root, "rotation_degrees", lean_angle, 0.1)
@@ -486,7 +549,6 @@ func play_knockback_reaction(force: float, push_direction: float) -> void:
 	var tween = create_tracked_tween()
 	sprite.modulate = Color(3.5, 3.5, 3.5)
 	tween.tween_property(sprite, "modulate", Color(1, 1, 1), 0.15)
-	
 	var lean_angle: float = 15.0 * push_direction
 	tween.parallel().tween_property(visual_root, "scale:y", 1.2, 0.1)
 	tween.parallel().tween_property(visual_root, "rotation_degrees", lean_angle, 0.1)
@@ -525,8 +587,7 @@ func play_launch_reaction(distance: float, height: float, push_direction: float)
 	tween_flight.tween_property(visual_root, "rotation_degrees", total_tumble, air_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	
 	await tween_flight.finished
-	if current_state != State.LAUNCHED:
-		return
+	if current_state != State.LAUNCHED: return
 		
 	visual_root.rotation_degrees = 90.0 * push_direction
 	set_face(FaceState.DEAD)
@@ -541,18 +602,14 @@ func play_launch_reaction(distance: float, height: float, push_direction: float)
 	tween_bounce.tween_property(visual_root, "position:y", 0.0, 0.06).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	
 	await tween_skid.finished
-	if current_state != State.LAUNCHED:
-		return
-		
+	if current_state != State.LAUNCHED: return
 	await get_tree().create_timer(0.18).timeout
-	if current_state != State.LAUNCHED:
-		return
+	if current_state != State.LAUNCHED: return
 		
 	var tween_recover: Tween = create_tracked_tween()
 	tween_recover.tween_property(visual_root, "rotation_degrees", 0.0, 0.24).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	await tween_recover.finished
-	if current_state != State.LAUNCHED:
-		return
+	if current_state != State.LAUNCHED: return
 		
 	set_face(FaceState.IDLE)
 	current_state = State.IDLE_WALK
@@ -566,6 +623,12 @@ func faint() -> void:
 	current_target = null
 	sprite.position.y = default_sprite_y
 	visual_root.position.y = 0.0
+	
+	# Trigger on_faint Traits BEFORE dropping! (e.g. final slap or squad buff)
+	for t in active_traits:
+		t.on_faint(self, squad_ref)
+	fainted.emit(self)
+	
 	var tween = create_tracked_tween()
 	tween.tween_property(visual_root, "rotation_degrees", -90.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_property(visual_root, "rotation_degrees", -84.0, 0.08)
@@ -576,44 +639,41 @@ func revive() -> void:
 	var tween = create_tracked_tween()
 	tween.tween_property(visual_root, "rotation_degrees", 0.0, 0.25).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	await tween.finished
-	if current_state != State.FAINTED:
-		return
+	if current_state != State.FAINTED: return
 	set_face(FaceState.IDLE)
 	current_state = State.IDLE_WALK
 	current_target = null
 	start_walking_animation()
+	
+	for t in active_traits:
+		t.on_revive(self, squad_ref)
 
-# ==============================================================================
-# VICTORY CELEBRATION (CLEAN RESET + NATURAL RANDOM STAGGERED HOPS)
-# ==============================================================================
+func notify_ally_fainted(fainted_ally: Hunter) -> void:
+	if current_state == State.FAINTED or fainted_ally == self:
+		return
+	for t in active_traits:
+		t.on_ally_fainted(self, fainted_ally)
 
 func celebrate_victory(spot_x: float) -> void:
 	current_state = State.CELEBRATING
 	kill_all_tweens()
-	
-	# Fully reset pivots, rotations, health & faces cleanly!
-	if data:
-		current_health = data.max_health
+	if data: current_health = data.max_health
 	sprite.position.y = default_sprite_y
 	sprite.modulate = Color.WHITE
 	visual_root.position = Vector2.ZERO
 	visual_root.rotation_degrees = 0.0
 	set_facing_direction(1)
 	set_face(FaceState.IDLE)
-	
 	position.x = spot_x
 	var f_scale: float = get_facing_scale_x()
 	visual_root.scale = Vector2(f_scale, 1.0)
 	
-	# Random stagger delay & jump variation so hunters don't jump like synchronized robots!
 	var start_delay: float = randf_range(0.0, 0.28)
 	var jump_height: float = randf_range(-28.0, -44.0)
 	var hop_time: float = randf_range(0.15, 0.21)
-	
 	if start_delay > 0.0:
 		await get_tree().create_timer(start_delay, true, false, true).timeout
-		if not is_instance_valid(self) or current_state != State.CELEBRATING:
-			return
+		if not is_instance_valid(self) or current_state != State.CELEBRATING: return
 			
 	celebrate_tween = create_tween().set_loops()
 	celebrate_tween.set_ignore_time_scale(true)

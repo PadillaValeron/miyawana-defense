@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MaterialData" format=3 uid="uid://c2f2na47v4t61"]
+
+[ext_resource type="Script" uid="uid://dw5curryqisfl" path="res://scripts/resources/MaterialData.gd" id="1_nnt5y"]
+
+[resource]
+script = ExtResource("1_nnt5y")
+id = "mat_iron_ore"
+material_name = "Iron Ore"
+category = 1
+metadata/_custom_type_script = "uid://dw5curryqisfl"

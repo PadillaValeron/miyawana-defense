@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MaterialData" format=3 uid="uid://bktxg8b5mjbk3"]
+
+[ext_resource type="Script" uid="uid://dw5curryqisfl" path="res://scripts/resources/MaterialData.gd" id="1_mkxd3"]
+
+[resource]
+script = ExtResource("1_mkxd3")
+id = "mat_herb"
+material_name = "Miyawana Herb"
+category = 3
+metadata/_custom_type_script = "uid://dw5curryqisfl"

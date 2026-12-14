@@ -1,0 +1,299 @@
+[gd_scene format=3 uid="uid://cf6nfofxipmy2"]
+
+[ext_resource type="Script" uid="uid://bqp4mvahug0eu" path="res://scenes/farm/FarmScene.gd" id="1_j4sno"]
+[ext_resource type="PackedScene" uid="uid://dngx72ra0ixin" path="res://scenes/farm/ExpeditionPanel.tscn" id="2_mu2um"]
+
+[node name="FarmScene" type="Node2D" unique_id=1984315929]
+script = ExtResource("1_j4sno")
+
+[node name="Environment" type="Node2D" parent="." unique_id=1231886425]
+
+[node name="SkyBackground" type="ColorRect" parent="Environment" unique_id=142606485]
+offset_right = 2800.0
+offset_bottom = 720.0
+color = Color(0.0784314, 0.156863, 0.113725, 1)
+
+[node name="FarmGround" type="ColorRect" parent="Environment" unique_id=1495523925]
+offset_top = 560.0
+offset_right = 2800.0
+offset_bottom = 720.0
+color = Color(0.247059, 0.180392, 0.129412, 1)
+
+[node name="Stations" type="Node2D" parent="." unique_id=1887705016]
+
+[node name="BtnZennyMill" type="Button" parent="Stations" unique_id=1983591114]
+offset_left = 120.0
+offset_top = 260.0
+offset_right = 350.0
+offset_bottom = 560.0
+
+[node name="BtnMine" type="Button" parent="Stations" unique_id=1242123654]
+offset_left = 480.0
+offset_top = 260.0
+offset_right = 710.0
+offset_bottom = 560.0
+
+[node name="BtnMushrooms" type="Button" parent="Stations" unique_id=311104250]
+offset_left = 840.0
+offset_top = 260.0
+offset_right = 1070.0
+offset_bottom = 560.0
+
+[node name="BtnPlants" type="Button" parent="Stations" unique_id=1037052367]
+offset_left = 1200.0
+offset_top = 260.0
+offset_right = 1430.0
+offset_bottom = 560.0
+
+[node name="BtnHoney" type="Button" parent="Stations" unique_id=955626171]
+offset_left = 1560.0
+offset_top = 260.0
+offset_right = 1790.0
+offset_bottom = 560.0
+
+[node name="BtnFishing" type="Button" parent="Stations" unique_id=1967845388]
+offset_left = 1920.0
+offset_top = 260.0
+offset_right = 2150.0
+offset_bottom = 560.0
+
+[node name="BtnExpeditions" type="Button" parent="Stations" unique_id=303311980]
+offset_left = 2320.0
+offset_top = 220.0
+offset_right = 2600.0
+offset_bottom = 560.0
+text = "BAKANEKO EXPEDITIONS
+(Coming in Part 2!)"
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=928541968]
+position = Vector2(640, 360)
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1488763698]
+
+[node name="UIRoot" type="Control" parent="HUD" unique_id=1494294563]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopBar" type="PanelContainer" parent="HUD/UIRoot" unique_id=2065426026]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 54.0
+grow_horizontal = 2
+
+[node name="HBox" type="HBoxContainer" parent="HUD/UIRoot/TopBar" unique_id=334677231]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="HUD/UIRoot/TopBar/HBox" unique_id=1580494764]
+layout_mode = 2
+text = "BAKANEKO FARM"
+
+[node name="ZennyLabel" type="Label" parent="HUD/UIRoot/TopBar/HBox" unique_id=1407211650]
+layout_mode = 2
+text = "Zenny: 0"
+
+[node name="AcornsLabel" type="Label" parent="HUD/UIRoot/TopBar/HBox" unique_id=1127499379]
+layout_mode = 2
+text = "Acorns: 0"
+
+[node name="MatsLabel" type="Label" parent="HUD/UIRoot/TopBar/HBox" unique_id=1976135192]
+layout_mode = 2
+text = "Mats: 0"
+
+[node name="BtnCollectAll" type="Button" parent="HUD/UIRoot/TopBar/HBox" unique_id=29828357]
+layout_mode = 2
+text = "COLLECT ALL"
+
+[node name="BtnGlobalUpgrade" type="Button" parent="HUD/UIRoot/TopBar/HBox" unique_id=2007500406]
+layout_mode = 2
+text = "FARM UPGRADE"
+
+[node name="BtnReturnVillage" type="Button" parent="HUD/UIRoot/TopBar/HBox" unique_id=2098246053]
+layout_mode = 2
+text = "RETURN TO VILLAGE"
+
+[node name="BottomNav" type="HBoxContainer" parent="HUD/UIRoot" unique_id=54761451]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -280.0
+offset_top = -60.0
+offset_right = 280.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 10
+
+[node name="NavMill" type="Button" parent="HUD/UIRoot/BottomNav" unique_id=126859692]
+layout_mode = 2
+text = "Coin Mill"
+
+[node name="NavMine" type="Button" parent="HUD/UIRoot/BottomNav" unique_id=1467712730]
+layout_mode = 2
+text = "Mine"
+
+[node name="NavMushrooms" type="Button" parent="HUD/UIRoot/BottomNav" unique_id=1151288701]
+layout_mode = 2
+text = "Mushrooms"
+
+[node name="NavPlants" type="Button" parent="HUD/UIRoot/BottomNav" unique_id=1412901842]
+layout_mode = 2
+text = "Herbs"
+
+[node name="NavHoney" type="Button" parent="HUD/UIRoot/BottomNav" unique_id=1955240703]
+layout_mode = 2
+text = "Honey"
+
+[node name="NavFishing" type="Button" parent="HUD/UIRoot/BottomNav" unique_id=124648480]
+layout_mode = 2
+text = "Fishing"
+
+[node name="NavExpeditions" type="Button" parent="HUD/UIRoot/BottomNav" unique_id=1862570570]
+layout_mode = 2
+text = "Expeditions"
+
+[node name="ToastLabel" type="Label" parent="HUD/UIRoot" unique_id=412845340]
+visible = false
+modulate = Color(0.290196, 0.870588, 0.501961, 1)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -100.0
+offset_top = 70.0
+offset_right = 100.0
+offset_bottom = 93.0
+grow_horizontal = 2
+horizontal_alignment = 1
+
+[node name="ModalContainer" type="Control" parent="HUD/UIRoot" unique_id=308789805]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="StationModal" type="PanelContainer" parent="HUD/UIRoot/ModalContainer" unique_id=1545843547]
+visible = false
+custom_minimum_size = Vector2(480, 340)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = -170.0
+offset_right = 240.0
+offset_bottom = 170.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="HUD/UIRoot/ModalContainer/StationModal" unique_id=24872797]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="VBox" type="VBoxContainer" parent="HUD/UIRoot/ModalContainer/StationModal/Margin" unique_id=1472776980]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="StationTitle" type="Label" parent="HUD/UIRoot/ModalContainer/StationModal/Margin/VBox" unique_id=976786242]
+modulate = Color(0.992157, 0.878431, 0.278431, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+
+[node name="StationInfo" type="RichTextLabel" parent="HUD/UIRoot/ModalContainer/StationModal/Margin/VBox" unique_id=1503204023]
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="BtnCollectStation" type="Button" parent="HUD/UIRoot/ModalContainer/StationModal/Margin/VBox" unique_id=1986363781]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "COLLECT"
+
+[node name="BtnBoostStation" type="Button" parent="HUD/UIRoot/ModalContainer/StationModal/Margin/VBox" unique_id=818238615]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "ACORN BOOST (+15m) - 1 Acorn"
+
+[node name="BtnUpgradeStation" type="Button" parent="HUD/UIRoot/ModalContainer/StationModal/Margin/VBox" unique_id=143368705]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "UPGRADE"
+
+[node name="BtnCloseStation" type="Button" parent="HUD/UIRoot/ModalContainer/StationModal/Margin/VBox" unique_id=888319207]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "CLOSE"
+
+[node name="GlobalUpgradeModal" type="PanelContainer" parent="HUD/UIRoot/ModalContainer" unique_id=27625264]
+visible = false
+custom_minimum_size = Vector2(480, 280)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = -140.0
+offset_right = 240.0
+offset_bottom = 140.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="HUD/UIRoot/ModalContainer/GlobalUpgradeModal" unique_id=1850865444]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="VBox" type="VBoxContainer" parent="HUD/UIRoot/ModalContainer/GlobalUpgradeModal/Margin" unique_id=709647584]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="GlobalTitle" type="Label" parent="HUD/UIRoot/ModalContainer/GlobalUpgradeModal/Margin/VBox" unique_id=1218237332]
+modulate = Color(0.992157, 0.878431, 0.278431, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "GLOBAL FARM UPGRADES"
+horizontal_alignment = 1
+
+[node name="GlobalInfo" type="RichTextLabel" parent="HUD/UIRoot/ModalContainer/GlobalUpgradeModal/Margin/VBox" unique_id=671518823]
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="BtnBuyGlobal" type="Button" parent="HUD/UIRoot/ModalContainer/GlobalUpgradeModal/Margin/VBox" unique_id=1778218466]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "UPGRADE ALL STATIONS"
+
+[node name="BtnCloseGlobal" type="Button" parent="HUD/UIRoot/ModalContainer/GlobalUpgradeModal/Margin/VBox" unique_id=410782800]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "CLOSE"
+
+[node name="ExpeditionPanel" parent="HUD/UIRoot/ModalContainer" unique_id=934529845 instance=ExtResource("2_mu2um")]
+visible = false
+layout_mode = 1

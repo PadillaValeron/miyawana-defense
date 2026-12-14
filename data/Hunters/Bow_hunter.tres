@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://bbdru83ktu0a1" path="res://assets/sprites/hunters/Test_Bow/Bow_faint.png" id="3_0lpov"]
 [ext_resource type="Texture2D" uid="uid://dggml5ghkeqay" path="res://assets/sprites/hunters/Test_Bow/Bow_hurt.png" id="4_s1ylf"]
 [ext_resource type="Texture2D" uid="uid://b6eenfn2fb6ji" path="res://assets/sprites/hunters/Test_Bow/Bow_idle.png" id="5_orsp8"]
+[ext_resource type="Script" uid="uid://cw2rkvkaxdhi6" path="res://scripts/resources/TraitData.gd" id="7_s1ylf"]
 
 [sub_resource type="Resource" id="Resource_wygke"]
 script = ExtResource("1_0lpov")

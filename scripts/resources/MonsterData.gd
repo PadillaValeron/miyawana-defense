@@ -4,6 +4,8 @@ extends Resource
 @export_group("Identity")
 @export var id: String = "monster_dummy"
 @export var monster_name: String = "Evil Dummy"
+## 1-2 Stars = Common expedition hunt | 3 Stars = Very rare | 4+ Stars = NEVER in cat expeditions!
+@export_range(1, 7) var threat_level: int = 1
 @export var icon_portrait: Texture2D
 
 @export_group("Base Stats")

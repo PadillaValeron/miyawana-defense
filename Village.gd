@@ -32,6 +32,7 @@ extends Node2D
 @onready var modal_title: Label = $HUD/UIRoot/ModalContainer/InfoPopup/VBox/ModalTitle
 @onready var modal_desc: Label = $HUD/UIRoot/ModalContainer/InfoPopup/VBox/ModalDesc
 @onready var btn_close_modal: Button = $HUD/UIRoot/ModalContainer/InfoPopup/VBox/BtnClose
+@onready var modal_container: Control = $HUD/UIRoot/ModalContainer
 @onready var house_panel: HousePanel = get_node_or_null("HUD/UIRoot/ModalContainer/HousePanel")
 @onready var forge_panel: ForgePanel = get_node_or_null("HUD/UIRoot/ModalContainer/ForgePanel")
 @onready var guild_panel: GuildPanel = get_node_or_null("HUD/UIRoot/ModalContainer/GuildPanel")
@@ -112,7 +113,10 @@ func _on_materials_changed() -> void:
 # ==============================================================================
 
 func is_any_modal_open() -> bool:
-	return info_popup.visible or (house_panel != null and house_panel.visible) or (forge_panel != null and forge_panel.visible) or (guild_panel != null and guild_panel.visible) or (barracks_panel != null and barracks_panel.visible) or (gacha_panel != null and gacha_panel.visible)
+	for child in modal_container.get_children():
+		if child is Control and child.visible:
+			return true
+	return false
 
 func get_min_cam_x() -> float:
 	return get_viewport_rect().size.x / (2.0 * camera.zoom.x)
@@ -176,7 +180,8 @@ func _on_building_clicked(zone_id: String) -> void:
 			if house_panel:
 				house_panel.open_panel()
 		"farm":
-			open_placeholder_modal("BAKANEKO FARM", "Coming Next: Manage hardworking Bakaneko cats to generate Zenny & Neko Acorns offline!")
+			GameManager.save_game()
+			get_tree().change_scene_to_file("res://scenes/farm/FarmScene.tscn")
 		"forge":
 			if forge_panel:
 				forge_panel.open_panel()
@@ -193,17 +198,9 @@ func open_placeholder_modal(title: String, desc: String) -> void:
 	info_popup.visible = true
 
 func close_all_modals() -> void:
-	info_popup.visible = false
-	if house_panel:
-		house_panel.visible = false
-	if forge_panel:
-		forge_panel.visible = false
-	if guild_panel:
-		guild_panel.visible = false
-	if barracks_panel:
-		barracks_panel.visible = false
-	if gacha_panel:
-		gacha_panel.visible = false
+	for child in modal_container.get_children():
+		if child is Control:
+			child.visible = false
 
 func _on_deploy_to_battle_pressed() -> void:
 	GameManager.save_game()

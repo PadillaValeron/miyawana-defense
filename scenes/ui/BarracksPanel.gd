@@ -268,23 +268,22 @@ func refresh_hero_details() -> void:
 		btn_weapon_slot.icon = null
 		btn_weapon_slot.modulate = Color("#f87171")
 		
-	# Populate Trait Slots (Unlocked vs Future Dupe Locks)
+# Populate Trait Slots with real unlocked/locked status + hover tooltips!
 	var pulls: int = GameManager.get_hunter_pull_count(h_id)
-	var max_slots: int = max(3, h_data.traits.size())
-	for i in range(max_slots):
-		var badge := PanelContainer.new()
-		badge.custom_minimum_size = Vector2(36, 32)
-		var lbl := Label.new()
-		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		if i < h_data.traits.size() and (i + 1) <= pulls:
-			lbl.text = "T%d" % (i + 1)
-			badge.modulate = Color("#fde047")
-		else:
-			lbl.text = "LOCK"
-			lbl.add_theme_font_size_override("font_size", 10)
-			badge.modulate = Color("#64748b")
-		badge.add_child(lbl)
+	for i in range(h_data.traits.size()):
+		var t_res: TraitData = h_data.traits[i]
+		if not t_res: continue
+		var is_unlocked: bool = t_res.is_unlocked(pulls)
+		
+		var badge := Button.new()
+		badge.custom_minimum_size = Vector2(56, 32)
+		badge.text = t_res.trait_name.left(6) if is_unlocked else "LOCK(%d)" % t_res.required_dupes
+		badge.modulate = Color("#fde047") if is_unlocked else Color("#64748b")
+		badge.tooltip_text = "%s (%s)\n%s" % [
+			t_res.trait_name,
+			"UNLOCKED" if is_unlocked else "Requires %d Dupe(s)" % t_res.required_dupes,
+			t_res.description
+		]
 		traits_row.add_child(badge)
 		
 	# Active Skill Info

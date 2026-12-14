@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MaterialData" format=3 uid="uid://dc2qwg3h4heu"]
+
+[ext_resource type="Script" uid="uid://dw5curryqisfl" path="res://scripts/resources/MaterialData.gd" id="1_emo8n"]
+
+[resource]
+script = ExtResource("1_emo8n")
+id = "mat_honey"
+material_name = "Golden Honey"
+category = 4
+metadata/_custom_type_script = "uid://dw5curryqisfl"

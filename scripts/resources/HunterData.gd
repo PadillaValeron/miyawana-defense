@@ -32,4 +32,4 @@ extends Resource
 
 @export_group("Abilities & Traits")
 @export var active_skill: ActiveSkillData
-@export var traits: Array[Resource] = []
+@export var traits: Array[TraitData] = []
