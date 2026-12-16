@@ -28,13 +28,20 @@
 [ext_resource type="Resource" uid="uid://dtkccaptocitv" path="res://data/Banners/Banner_Standard.tres" id="22_tdoqf"]
 [ext_resource type="Resource" uid="uid://c8no0v1qdtcfa" path="res://data/Materials/Mat_BlueMushroom.tres" id="23_3jaiq"]
 [ext_resource type="Script" uid="uid://j00rkahcjxh1" path="res://scripts/resources/MonsterData.gd" id="24_1jxrw"]
+[ext_resource type="Resource" uid="uid://d0qm5i8eh6r0j" path="res://data/Materials/Mat_RawMeat.tres" id="24_3jaiq"]
 [ext_resource type="Resource" uid="uid://1xlxec85vfqm" path="res://data/Monsters/Monster_Dummy.tres" id="25_54wjh"]
+[ext_resource type="Resource" uid="uid://ot30e0jamdex" path="res://data/Materials/Mat_Bitterbug.tres" id="25_v8mjr"]
+[ext_resource type="Script" uid="uid://keq33xecg8h7" path="res://scripts/resources/MealData.gd" id="32_nlrcs"]
+[ext_resource type="Resource" uid="uid://c5rq60vwyblyp" path="res://data/Meals/Meal_SpicyMeat.tres" id="33_casv4"]
+[ext_resource type="Resource" uid="uid://c4d1ltsdnt617" path="res://data/Meals/Meal_OddLookingDish.tres" id="34_casv4"]
 
 [node name="GameManager" type="Node2D" unique_id=1503418410]
 script = ExtResource("1_w56k7")
 hunter_catalog = Array[ExtResource("2_s27bi")]([ExtResource("3_s0lju"), ExtResource("4_gw0k7"), ExtResource("5_eygjp"), ExtResource("6_rj00v")])
 weapon_catalog = Array[ExtResource("7_juplr")]([ExtResource("8_7ogts"), ExtResource("9_tdoqf"), ExtResource("10_6f6qa"), ExtResource("11_8v6rw"), ExtResource("12_s0lju"), ExtResource("13_rj00v"), ExtResource("14_juplr"), ExtResource("15_7ogts")])
-material_catalog = Array[ExtResource("2_2dg4q")]([ExtResource("3_x3yti"), ExtResource("4_a52qa"), ExtResource("19_xaua5"), ExtResource("20_c0uk4"), ExtResource("21_1jxrw"), ExtResource("22_54wjh"), ExtResource("23_3jaiq")])
+material_catalog = Array[ExtResource("2_2dg4q")]([ExtResource("3_x3yti"), ExtResource("4_a52qa"), ExtResource("19_xaua5"), ExtResource("20_c0uk4"), ExtResource("21_1jxrw"), ExtResource("22_54wjh"), ExtResource("23_3jaiq"), ExtResource("24_3jaiq"), ExtResource("25_v8mjr")])
 monster_catalog = Array[ExtResource("24_1jxrw")]([ExtResource("25_54wjh")])
 mission_catalog = Array[ExtResource("15_kk76m")]([ExtResource("16_xaua5")])
 banner_catalog = Array[ExtResource("21_7ogts")]([ExtResource("22_tdoqf")])
+meal_catalog = Array[ExtResource("32_nlrcs")]([ExtResource("33_casv4")])
+fallback_bad_meal = ExtResource("34_casv4")

@@ -189,6 +189,8 @@ func create_node_badge(node_data: Dictionary) -> PanelContainer:
 			"plant":    color_tint = Color("#4ade80"); short_tag = "HERB"; cat = MaterialData.MaterialCategory.PLANT
 			"mushroom": color_tint = Color("#c084fc"); short_tag = "SHRM"; cat = MaterialData.MaterialCategory.MUSHROOM
 			"honey":    color_tint = Color("#fbbf24"); short_tag = "HNY";  cat = MaterialData.MaterialCategory.HONEY
+			"bug":      color_tint = Color("#a3e635"); short_tag = "BUG";  cat = MaterialData.MaterialCategory.BUG
+			"meat":     color_tint = Color("#fb7185"); short_tag = "MEAT"; cat = MaterialData.MaterialCategory.MEAT
 		box.self_modulate = color_tint
 		
 		# If a material of this category has a sprite icon, show it! Otherwise show crisp tag

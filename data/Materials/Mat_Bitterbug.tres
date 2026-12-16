@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MaterialData" format=3 uid="uid://ot30e0jamdex"]
+
+[ext_resource type="Script" uid="uid://dw5curryqisfl" path="res://scripts/resources/MaterialData.gd" id="1_6u7ph"]
+
+[resource]
+script = ExtResource("1_6u7ph")
+id = "mat_bitterbug"
+material_name = "Bitterbug"
+category = 6
+metadata/_custom_type_script = "uid://dw5curryqisfl"

@@ -5,17 +5,18 @@
 
 [node name="FarmScene" type="Node2D" unique_id=1984315929]
 script = ExtResource("1_j4sno")
+farm_width = 3500.0
 
 [node name="Environment" type="Node2D" parent="." unique_id=1231886425]
 
 [node name="SkyBackground" type="ColorRect" parent="Environment" unique_id=142606485]
-offset_right = 2800.0
+offset_right = 3500.0
 offset_bottom = 720.0
 color = Color(0.0784314, 0.156863, 0.113725, 1)
 
 [node name="FarmGround" type="ColorRect" parent="Environment" unique_id=1495523925]
 offset_top = 560.0
-offset_right = 2800.0
+offset_right = 3500.0
 offset_bottom = 720.0
 color = Color(0.247059, 0.180392, 0.129412, 1)
 
@@ -52,15 +53,27 @@ offset_right = 1790.0
 offset_bottom = 560.0
 
 [node name="BtnFishing" type="Button" parent="Stations" unique_id=1967845388]
+offset_left = 2280.0
+offset_top = 260.0
+offset_right = 2510.0
+offset_bottom = 560.0
+
+[node name="BtnBugs" type="Button" parent="Stations" unique_id=161241576]
 offset_left = 1920.0
 offset_top = 260.0
 offset_right = 2150.0
 offset_bottom = 560.0
 
+[node name="BtnMeat" type="Button" parent="Stations" unique_id=1437954547]
+offset_left = 2640.0
+offset_top = 260.0
+offset_right = 2870.0
+offset_bottom = 560.0
+
 [node name="BtnExpeditions" type="Button" parent="Stations" unique_id=303311980]
-offset_left = 2320.0
+offset_left = 3020.0
 offset_top = 220.0
-offset_right = 2600.0
+offset_right = 3300.0
 offset_bottom = 560.0
 text = "BAKANEKO EXPEDITIONS
 (Coming in Part 2!)"
@@ -158,7 +171,15 @@ text = "Honey"
 layout_mode = 2
 text = "Fishing"
 
-[node name="NavExpeditions" type="Button" parent="HUD/UIRoot/BottomNav" unique_id=1862570570]
+[node name="NavBugs" type="Button" parent="HUD/UIRoot/BottomNav" unique_id=1862570570]
+layout_mode = 2
+text = "Expeditions"
+
+[node name="NavMeat" type="Button" parent="HUD/UIRoot/BottomNav" unique_id=139132780]
+layout_mode = 2
+text = "Expeditions"
+
+[node name="NavExpeditions" type="Button" parent="HUD/UIRoot/BottomNav" unique_id=367174439]
 layout_mode = 2
 text = "Expeditions"
 

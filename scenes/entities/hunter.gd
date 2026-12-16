@@ -8,7 +8,7 @@ enum CommandState { OFFENSIVE, RETREAT, FOCUS }
 signal fainted(hunter: Hunter)
 
 @export var data: HunterData
-@export var guard_leash_range: float = 220.0
+@export var guard_leash_range: float = 2000.0
 
 @onready var visual_root: Node2D = $VisualRoot
 @onready var sprite: Sprite2D = $VisualRoot/CharacterSprite
@@ -21,6 +21,16 @@ var attack_multiplier: float = 1.0
 var bonus_defense: float = 0.0
 var speed_multiplier: float = 1.0
 var damage_reduction_percent: float = 0.0
+
+var max_health_override: float = 100.0
+var bonus_crit_chance: float = 0.0
+var cooldown_multiplier: float = 1.0
+var revive_speed_multiplier: float = 1.0
+var dodge_chance: float = 0.0
+var guts_charges: int = 0
+
+func get_max_health() -> float:
+	return max_health_override
 
 # Active cloned Traits for this battle
 var active_traits: Array[TraitData] = []
@@ -48,6 +58,8 @@ var celebrate_tween: Tween
 var active_tweens: Array[Tween] = []
 
 func _ready() -> void:
+	max_health_override = data.max_health
+	current_health = max_health_override
 	default_sprite_y = sprite.position.y
 	if data:
 		current_health = data.max_health
@@ -73,6 +85,7 @@ func init_traits(squad: Array[Hunter]) -> void:
 	if pulls == 0:
 		pulls = 1
 		
+	apply_guild_and_meal_buffs()
 	for t_res in data.traits:
 		if t_res and t_res.is_unlocked(pulls):
 			# CRITICAL: Duplicate so each hunter gets isolated runtime timers/stacks!
@@ -143,8 +156,8 @@ func _physics_process(delta: float) -> void:
 			handle_combat_ai(delta)
 		State.FAINTED:
 			if data:
-				current_health += data.revive_regen_rate * delta
-				if current_health >= data.max_health:
+				current_health += (data.revive_regen_rate * revive_speed_multiplier) * delta
+				if current_health >= get_max_health():
 					revive()
 					
 	position.x = clamp_x_to_arena(position.x)
@@ -352,7 +365,7 @@ func perform_attack() -> void:
 	set_facing_direction(dir_to_target)
 	
 	current_state = State.ATTACKING
-	attack_timer = data.attack_cooldown
+	attack_timer = data.attack_cooldown * cooldown_multiplier
 	
 	if equipped_weapon and equipped_weapon.is_ranged and equipped_weapon.projectile_scene:
 		await play_ranged_bow_attack()
@@ -483,6 +496,14 @@ func receive_hit(damage: float, knockback_force: float = 0.0, attacker_global_x:
 	if current_state == State.FAINTED or current_state == State.LAUNCHED or current_state == State.CELEBRATING:
 		return
 		
+	# DODGE CHECK (from Kitchen Meals / Traits!)
+	if dodge_chance > 0.0 and randf() < dodge_chance:
+		var sprite_h: float = float(sprite.texture.get_height()) if sprite.texture else 200.0
+		EventBus.damage_text_requested.emit(global_position + Vector2(0.0, -sprite_h * 0.75), {
+			"custom_text": "DODGE!",
+			"effectiveness": "interrupted"
+		})
+		return
 	# Run defensive trait interceptors (Parry, Reflect, Knockback Immunity, etc.)
 	var hit_context: Dictionary = {
 		"damage": damage,
@@ -502,8 +523,17 @@ func receive_hit(damage: float, knockback_force: float = 0.0, attacker_global_x:
 	current_health = max(0.0, current_health - final_damage)
 	
 	if current_health <= 0.0:
-		faint()
-		return
+		if guts_charges > 0:
+			guts_charges -= 1
+			current_health = 1.0
+			var sprite_h: float = float(sprite.texture.get_height()) if sprite.texture else 200.0
+			EventBus.damage_text_requested.emit(global_position + Vector2(0.0, -sprite_h * 0.85), {
+				"custom_text": "GUTS!",
+				"effectiveness": "stunned"
+			})
+		else:
+			faint()
+			return
 		
 	if current_state == State.ACTING:
 		sprite.modulate = Color(3.0, 3.0, 3.0)
@@ -635,7 +665,7 @@ func faint() -> void:
 	tween.tween_property(visual_root, "rotation_degrees", -90.0, 0.08)
 
 func revive() -> void:
-	current_health = data.max_health
+	current_health = get_max_health()
 	var tween = create_tracked_tween()
 	tween.tween_property(visual_root, "rotation_degrees", 0.0, 0.25).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	await tween.finished
@@ -657,7 +687,7 @@ func notify_ally_fainted(fainted_ally: Hunter) -> void:
 func celebrate_victory(spot_x: float) -> void:
 	current_state = State.CELEBRATING
 	kill_all_tweens()
-	if data: current_health = data.max_health
+	if data: current_health = get_max_health()
 	sprite.position.y = default_sprite_y
 	sprite.modulate = Color.WHITE
 	visual_root.position = Vector2.ZERO
@@ -682,3 +712,26 @@ func celebrate_victory(spot_x: float) -> void:
 	celebrate_tween.tween_property(visual_root, "position:y", 0.0, hop_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	celebrate_tween.parallel().tween_property(visual_root, "scale", Vector2(1.14 * f_scale, 0.86), 0.08)
 	celebrate_tween.tween_property(visual_root, "scale", Vector2(1.0 * f_scale, 1.0), 0.08)
+
+func apply_guild_and_meal_buffs() -> void:
+	if not data: return
+	var base_hp: float = data.max_health + GameManager.perm_bonus_hp
+	bonus_attack += GameManager.perm_bonus_atk
+	bonus_defense += GameManager.perm_bonus_def
+	
+	var meal: MealData = GameManager.get_meal_data(GameManager.active_meal_id)
+	if meal:
+		var mult: float = 1.5 if GameManager.active_meal_is_lucky else 1.0
+		base_hp *= (1.0 + meal.hp_bonus_pct * mult)
+		attack_multiplier += meal.atk_bonus_pct * mult
+		bonus_defense += meal.def_bonus_flat * mult
+		speed_multiplier += meal.move_speed_pct * mult
+		cooldown_multiplier = clampf(1.0 - (meal.atk_cooldown_reduction_pct * mult), 0.35, 1.5)
+		bonus_crit_chance += meal.crit_chance_bonus * mult
+		revive_speed_multiplier += meal.revive_speed_pct * mult
+		dodge_chance = clampf(meal.dodge_chance * (1.35 if GameManager.active_meal_is_lucky else 1.0), 0.0, 0.8)
+		if meal.grants_guts:
+			guts_charges = 1
+			
+	max_health_override = max(10.0, base_hp)
+	current_health = max_health_override

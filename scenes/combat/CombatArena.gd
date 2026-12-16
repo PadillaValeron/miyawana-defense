@@ -312,6 +312,7 @@ func _on_mission_victory() -> void:
 			var v_lbl: Label = victory_panel.get_node("VBoxContainer/Label")
 			v_lbl.text = "VICTORY! QUEST CLEARED!\nReward: +%d Zenny | +%d Neko Acorns" % [active_mission.reward_zenny, active_mission.reward_acorns]
 			
+	GameManager.clear_active_meal()
 	flush_pending_loot_and_save()
 	reset_ui_to_idle()
 	ui_state = UIState.GAME_OVER
@@ -518,6 +519,7 @@ func _on_gate_destroyed() -> void:
 		camera_focus_tween.kill()
 	reset_ui_to_idle()
 	ui_state = UIState.GAME_OVER
+	GameManager.clear_active_meal()
 	Engine.time_scale = 0.0
 	if wave_banner: wave_banner.visible = false
 	if defeat_panel: defeat_panel.visible = true

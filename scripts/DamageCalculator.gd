@@ -32,10 +32,11 @@ static func calculate_hunter_attack(hunter: Hunter, target: Node2D, skill_multip
 	var is_crit: bool = false
 	var is_feeble: bool = false
 	
-	if affinity > 0.0 and randf() * 100.0 <= affinity:
+	var total_affinity: float = affinity + (hunter.bonus_crit_chance if hunter else 0.0)
+	if total_affinity > 0.0 and randf() * 100.0 <= total_affinity:
 		crit_mult = 1.25
 		is_crit = true
-	elif affinity < 0.0 and randf() * 100.0 <= abs(affinity):
+	elif total_affinity < 0.0 and randf() * 100.0 <= abs(total_affinity):
 		crit_mult = 0.75
 		is_feeble = true
 		

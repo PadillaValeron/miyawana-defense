@@ -16,12 +16,16 @@ const SAVE_PATH: String = "user://savegame.json"
 @export var monster_catalog: Array[MonsterData] = []
 @export var mission_catalog: Array[MissionData] = []
 @export var banner_catalog: Array[GachaBannerData] = []
+@export var meal_catalog: Array[MealData] = []
+## Fallback dish cooked when mixing 2 ingredients without a defined recipe!
+@export var fallback_bad_meal: MealData
 
 var hunters_by_id: Dictionary = {}
 var weapons_by_id: Dictionary = {}
 var materials_by_id: Dictionary = {}
 var monsters_by_id: Dictionary = {}
 var missions_by_id: Dictionary = {}
+var meals_by_id: Dictionary = {}
 
 # ==============================================================================
 # PLAYER SAVE STATE
@@ -40,6 +44,76 @@ var completed_missions: Array[String] = []
 var last_save_timestamp: int = 0
 var selected_mission: MissionData = null
 
+# Kitchen & Permanent Micro-Buffs State
+var discovered_meals: Array[String] = []
+var active_meal_id: String = ""
+var active_meal_is_lucky: bool = false
+var lab_lucky_meal_bonus: float = 0.0 # Future Laboratory upgrade!
+
+var perm_bonus_hp: float = 0.0
+var perm_bonus_atk: float = 0.0
+var perm_bonus_def: float = 0.0
+
+# ==============================================================================
+# KITCHEN & COOKING SYSTEM
+# ==============================================================================
+
+func is_edible_category(cat: int) -> bool:
+	return (
+		cat == MaterialData.MaterialCategory.MUSHROOM or
+		cat == MaterialData.MaterialCategory.PLANT or
+		cat == MaterialData.MaterialCategory.HONEY or
+		cat == MaterialData.MaterialCategory.FISH or
+		cat == MaterialData.MaterialCategory.BUG or
+		cat == MaterialData.MaterialCategory.MEAT
+	)
+
+func get_lucky_meal_chance() -> float:
+	return clampf(0.15 + lab_lucky_meal_bonus, 0.0, 0.95)
+
+func find_meal_recipe(mat_a_id: String, mat_b_id: String) -> MealData:
+	for meal in meal_catalog:
+		if meal and meal.matches_ingredients(mat_a_id, mat_b_id):
+			return meal
+	return fallback_bad_meal
+
+func cook_meal(mat_a_id: String, mat_b_id: String) -> Dictionary:
+	# 1. Verify player has enough ingredients (if same ID twice, needs >= 2!)
+	if mat_a_id == mat_b_id:
+		if get_material_count(mat_a_id) < 2: return {}
+		consume_recipe(0, { mat_a_id: 2 })
+	else:
+		if get_material_count(mat_a_id) < 1 or get_material_count(mat_b_id) < 1: return {}
+		consume_recipe(0, { mat_a_id: 1, mat_b_id: 1 })
+		
+	var meal: MealData = find_meal_recipe(mat_a_id, mat_b_id)
+	if not meal:
+		return {}
+		
+	# 2. Roll Lucky Meal (only for valid non-bad dishes!)
+	var is_lucky: bool = false
+	if not meal.is_bad_dish and randf() <= get_lucky_meal_chance():
+		is_lucky = true
+		
+	active_meal_id = meal.id
+	active_meal_is_lucky = is_lucky
+	
+	# 3. Check First-Time Discovery for Permanent Micro-Buff!
+	var is_new_discovery: bool = false
+	if not discovered_meals.has(meal.id):
+		discovered_meals.append(meal.id)
+		perm_bonus_hp += meal.perm_hp_flat
+		perm_bonus_atk += meal.perm_atk_flat
+		perm_bonus_def += meal.perm_def_flat
+		is_new_discovery = true
+		
+	save_game()
+	return { "meal": meal, "is_lucky": is_lucky, "is_new_discovery": is_new_discovery }
+
+func clear_active_meal() -> void:
+	active_meal_id = ""
+	active_meal_is_lucky = false
+
 # ==============================================================================
 # BAKANEKO FARM & EXPEDITIONS STATE
 # ==============================================================================
@@ -49,15 +123,17 @@ const FARM_STATIONS_CONFIG: Dictionary = {
 	"mushrooms":  { "name": "Mushroom Logs",      "base_rate_min": 0.9,  "base_cap": 10,  "category": MaterialData.MaterialCategory.MUSHROOM },
 	"plants":     { "name": "Herb Garden",        "base_rate_min": 0.9,  "base_cap": 10,  "category": MaterialData.MaterialCategory.PLANT },
 	"honey":      { "name": "Bakaneko Apiary",    "base_rate_min": 0.7,  "base_cap": 8,   "category": MaterialData.MaterialCategory.HONEY },
-	"fishing":    { "name": "Fishing Pier",       "base_rate_min": 0.75, "base_cap": 8,   "category": MaterialData.MaterialCategory.FISH }
+	"fishing":    { "name": "Fishing Pier",       "base_rate_min": 0.75, "base_cap": 8,   "category": MaterialData.MaterialCategory.FISH },
+	"bugs":       { "name": "Bug Catcher Box",    "base_rate_min": 0.75, "base_cap": 8,   "category": MaterialData.MaterialCategory.BUG },
+	"meat":       { "name": "Bakaneko Ranch",     "base_rate_min": 0.65, "base_cap": 8,   "category": MaterialData.MaterialCategory.MEAT }
 }
 
 var farm_global_level: int = 1
 var farm_station_levels: Dictionary = {
-	"zenny_mill": 1, "mine": 1, "mushrooms": 1, "plants": 1, "honey": 1, "fishing": 1
+	"zenny_mill": 1, "mine": 1, "mushrooms": 1, "plants": 1, "honey": 1, "fishing": 1, "bugs": 1, "meat": 1
 }
 var farm_station_stored: Dictionary = {
-	"zenny_mill": 0.0, "mine": 0.0, "mushrooms": 0.0, "plants": 0.0, "honey": 0.0, "fishing": 0.0
+	"zenny_mill": 0.0, "mine": 0.0, "mushrooms": 0.0, "plants": 0.0, "honey": 0.0, "fishing": 0.0, "bugs": 0.0, "meat": 0.0
 }
 var farm_last_tick_timestamp: int = 0
 
@@ -85,12 +161,18 @@ func build_catalog_indexes() -> void:
 	missions_by_id.clear()
 	for miss in mission_catalog:
 		if miss and miss.id != "": missions_by_id[miss.id] = miss
+	meals_by_id.clear()
+	for meal in meal_catalog:
+		if meal and meal.id != "": meals_by_id[meal.id] = meal
+	if fallback_bad_meal and fallback_bad_meal.id != "":
+		meals_by_id[fallback_bad_meal.id] = fallback_bad_meal
 
 func get_hunter_data(id: String) -> HunterData: return hunters_by_id.get(id, null)
 func get_weapon_data(id: String) -> WeaponData: return weapons_by_id.get(id, null)
 func get_material_data(id: String) -> MaterialData: return materials_by_id.get(id, null)
 func get_monster_data(id: String) -> MonsterData: return monsters_by_id.get(id, null)
 func get_mission_data(id: String) -> MissionData: return missions_by_id.get(id, null)
+func get_meal_data(id: String) -> MealData: return meals_by_id.get(id, null)
 
 func get_materials_by_category(cat: int) -> Array[MaterialData]:
 	var list: Array[MaterialData] = []
@@ -287,7 +369,7 @@ func ensure_expedition_paths_exist() -> void:
 
 func generate_expedition_paths(path_count: int = 5) -> void:
 	available_expedition_paths.clear()
-	var gather_types: Array[String] = ["ore", "fish", "plant", "mushroom", "honey"]
+	var gather_types: Array[String] = ["ore", "fish", "plant", "mushroom", "honey", "bug", "meat"]
 	
 	for p in range(path_count):
 		var nodes: Array[Dictionary] = []
@@ -436,6 +518,8 @@ func _node_type_to_material_category(node_type: String) -> int:
 		"plant":    return MaterialData.MaterialCategory.PLANT
 		"mushroom": return MaterialData.MaterialCategory.MUSHROOM
 		"honey":    return MaterialData.MaterialCategory.HONEY
+		"bug":      return MaterialData.MaterialCategory.BUG
+		"meat":     return MaterialData.MaterialCategory.MEAT
 	return MaterialData.MaterialCategory.ORE
 
 # ==============================================================================
@@ -567,6 +651,12 @@ func initialize_new_game_defaults() -> void:
 	equipped_weapons.clear()
 	active_squad_ids.clear()
 	completed_missions.clear()
+	discovered_meals.clear()
+	active_meal_id = ""
+	active_meal_is_lucky = false
+	perm_bonus_hp = 0.0
+	perm_bonus_atk = 0.0
+	perm_bonus_def = 0.0
 	
 	farm_global_level = 1
 	farm_station_levels = { "zenny_mill": 1, "mine": 1, "mushrooms": 1, "plants": 1, "honey": 1, "fishing": 1 }
@@ -607,7 +697,14 @@ func save_game() -> void:
 		"farm_station_stored": farm_station_stored,
 		"farm_last_tick": farm_last_tick_timestamp,
 		"active_expedition": active_expedition,
-		"available_expedition_paths": available_expedition_paths
+		"available_expedition_paths": available_expedition_paths,
+		"discovered_meals": discovered_meals,
+		"active_meal_id": active_meal_id,
+		"active_meal_is_lucky": active_meal_is_lucky,
+		"lab_lucky_meal_bonus": lab_lucky_meal_bonus,
+		"perm_bonus_hp": perm_bonus_hp,
+		"perm_bonus_atk": perm_bonus_atk,
+		"perm_bonus_def": perm_bonus_def
 	}
 	var file: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file:
@@ -674,6 +771,15 @@ func load_game() -> void:
 		selected_mission = mission_catalog[0]
 		
 	sync_farm_production()
+	
+	discovered_meals.clear()
+	for dm in data.get("discovered_meals", []): discovered_meals.append(str(dm))
+	active_meal_id = str(data.get("active_meal_id", ""))
+	active_meal_is_lucky = bool(data.get("active_meal_is_lucky", false))
+	lab_lucky_meal_bonus = float(data.get("lab_lucky_meal_bonus", 0.0))
+	perm_bonus_hp = float(data.get("perm_bonus_hp", 0.0))
+	perm_bonus_atk = float(data.get("perm_bonus_atk", 0.0))
+	perm_bonus_def = float(data.get("perm_bonus_def", 0.0))
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:

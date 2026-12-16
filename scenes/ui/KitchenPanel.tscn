@@ -1,0 +1,201 @@
+[gd_scene format=3 uid="uid://chkbaadlarktn"]
+
+[ext_resource type="Script" uid="uid://dc3cmdjs7slvi" path="res://scenes/ui/KitchenPanel.gd" id="1_script"]
+
+[node name="KitchenPanel" type="Control" unique_id=905809134]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Backdrop" type="ColorRect" parent="." unique_id=1402723713]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.8)
+
+[node name="Window" type="PanelContainer" parent="." unique_id=65562959]
+custom_minimum_size = Vector2(1020, 620)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -510.0
+offset_top = -310.0
+offset_right = 510.0
+offset_bottom = 310.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="Window" unique_id=278592564]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="MainVBox" type="VBoxContainer" parent="Window/Margin" unique_id=2056745454]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Window/Margin/MainVBox" unique_id=1918386003]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="Window/Margin/MainVBox/Header" unique_id=1489901251]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "BAKANAKO CANTEEN"
+
+[node name="ActiveMealLabel" type="Label" parent="Window/Margin/MainVBox/Header" unique_id=682342529]
+modulate = Color(0.992157, 0.878431, 0.278431, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Active Meal: None"
+
+[node name="BtnClose" type="Button" parent="Window/Margin/MainVBox/Header" unique_id=1778960410]
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+text = " X "
+
+[node name="ModeTabs" type="HBoxContainer" parent="Window/Margin/MainVBox" unique_id=864988117]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TabCook" type="Button" parent="Window/Margin/MainVBox/ModeTabs" unique_id=2133064714]
+custom_minimum_size = Vector2(160, 38)
+layout_mode = 2
+text = "COOK A MEAL"
+
+[node name="TabCookbook" type="Button" parent="Window/Margin/MainVBox/ModeTabs" unique_id=136556958]
+custom_minimum_size = Vector2(180, 38)
+layout_mode = 2
+text = "RECIPE CODEX"
+
+[node name="CookView" type="HBoxContainer" parent="Window/Margin/MainVBox" unique_id=979265208]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="IngredientsScroll" type="ScrollContainer" parent="Window/Margin/MainVBox/CookView" unique_id=1977572152]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.15
+horizontal_scroll_mode = 0
+
+[node name="IngredientsGrid" type="GridContainer" parent="Window/Margin/MainVBox/CookView/IngredientsScroll" unique_id=1083806205]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 3
+
+[node name="CookingPotPanel" type="PanelContainer" parent="Window/Margin/MainVBox/CookView" unique_id=1371691123]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PotMargin" type="MarginContainer" parent="Window/Margin/MainVBox/CookView/CookingPotPanel" unique_id=603559086]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="PotVBox" type="VBoxContainer" parent="Window/Margin/MainVBox/CookView/CookingPotPanel/PotMargin" unique_id=787862797]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="PotHeader" type="Label" parent="Window/Margin/MainVBox/CookView/CookingPotPanel/PotMargin/PotVBox" unique_id=1588658103]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "SELECT 2 INGREDIENTS (NO ORES!)"
+horizontal_alignment = 1
+
+[node name="PotSlotsRow" type="HBoxContainer" parent="Window/Margin/MainVBox/CookView/CookingPotPanel/PotMargin/PotVBox" unique_id=1637206983]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="BtnSlotA" type="Button" parent="Window/Margin/MainVBox/CookView/CookingPotPanel/PotMargin/PotVBox/PotSlotsRow" unique_id=1465323222]
+custom_minimum_size = Vector2(92, 92)
+layout_mode = 2
+text = "SLOT 1"
+
+[node name="PlusLabel" type="Label" parent="Window/Margin/MainVBox/CookView/CookingPotPanel/PotMargin/PotVBox/PotSlotsRow" unique_id=416718365]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "+"
+
+[node name="BtnSlotB" type="Button" parent="Window/Margin/MainVBox/CookView/CookingPotPanel/PotMargin/PotVBox/PotSlotsRow" unique_id=46680798]
+custom_minimum_size = Vector2(92, 92)
+layout_mode = 2
+text = "SLOT 2"
+
+[node name="PreviewLabel" type="RichTextLabel" parent="Window/Margin/MainVBox/CookView/CookingPotPanel/PotMargin/PotVBox" unique_id=613649912]
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="LuckyLabel" type="Label" parent="Window/Margin/MainVBox/CookView/CookingPotPanel/PotMargin/PotVBox" unique_id=1627051480]
+modulate = Color(0.992157, 0.878431, 0.278431, 1)
+layout_mode = 2
+text = "Lucky Meal Chance: 15%"
+horizontal_alignment = 1
+
+[node name="BtnCook" type="Button" parent="Window/Margin/MainVBox/CookView/CookingPotPanel/PotMargin/PotVBox" unique_id=297540032]
+custom_minimum_size = Vector2(240, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "FIRE UP THE WOK!"
+
+[node name="ResultLabel" type="RichTextLabel" parent="Window/Margin/MainVBox/CookView/CookingPotPanel/PotMargin/PotVBox" unique_id=60776297]
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="CookbookView" type="HBoxContainer" parent="Window/Margin/MainVBox" unique_id=991793463]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="CookbookScroll" type="ScrollContainer" parent="Window/Margin/MainVBox/CookbookView" unique_id=294973139]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.15
+horizontal_scroll_mode = 0
+
+[node name="CookbookGrid" type="GridContainer" parent="Window/Margin/MainVBox/CookbookView/CookbookScroll" unique_id=279245039]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 3
+
+[node name="CookbookDetailPanel" type="PanelContainer" parent="Window/Margin/MainVBox/CookbookView" unique_id=772649528]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="DetMargin" type="MarginContainer" parent="Window/Margin/MainVBox/CookbookView/CookbookDetailPanel" unique_id=278804236]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="CookbookDetailBody" type="RichTextLabel" parent="Window/Margin/MainVBox/CookbookView/CookbookDetailPanel/DetMargin" unique_id=510687528]
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true

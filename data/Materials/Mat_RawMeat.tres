@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MaterialData" format=3 uid="uid://d0qm5i8eh6r0j"]
+
+[ext_resource type="Script" uid="uid://dw5curryqisfl" path="res://scripts/resources/MaterialData.gd" id="1_qqnps"]
+
+[resource]
+script = ExtResource("1_qqnps")
+id = "mat_raw_meat"
+material_name = "Raw Meat"
+category = 7
+metadata/_custom_type_script = "uid://dw5curryqisfl"

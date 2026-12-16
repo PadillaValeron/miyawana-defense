@@ -24,7 +24,9 @@ extends Node2D
 	"mushrooms":  $Stations/BtnMushrooms,
 	"plants":     $Stations/BtnPlants,
 	"honey":      $Stations/BtnHoney,
-	"fishing":    $Stations/BtnFishing
+	"fishing":    $Stations/BtnFishing,
+	"bugs":       $Stations/BtnBugs,
+	"meat":       $Stations/BtnMeat
 }
 @onready var btn_expeditions: Button = $Stations/BtnExpeditions
 
@@ -36,6 +38,8 @@ extends Node2D
 @onready var nav_honey: Button = $HUD/UIRoot/BottomNav/NavHoney
 @onready var nav_fishing: Button = $HUD/UIRoot/BottomNav/NavFishing
 @onready var nav_expeditions: Button = $HUD/UIRoot/BottomNav/NavExpeditions
+@onready var nav_bugs: Button = $HUD/UIRoot/BottomNav/NavBugs
+@onready var nav_meat: Button = $HUD/UIRoot/BottomNav/NavMeat
 
 # Station Modal
 @onready var station_modal: PanelContainer = $HUD/UIRoot/ModalContainer/StationModal
@@ -92,6 +96,8 @@ func _ready() -> void:
 	nav_honey.pressed.connect(func(): pan_to_node(station_buttons["honey"]))
 	nav_fishing.pressed.connect(func(): pan_to_node(station_buttons["fishing"]))
 	nav_expeditions.pressed.connect(func(): pan_to_node(btn_expeditions))
+	nav_bugs.pressed.connect(func(): pan_to_node(station_buttons["bugs"]))
+	nav_meat.pressed.connect(func(): pan_to_node(station_buttons["meat"]))
 	
 	# Top Bar Actions
 	btn_collect_all.pressed.connect(_on_collect_all_pressed)

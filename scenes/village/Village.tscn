@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://fqwpqikmikrt" path="res://scenes/ui/GuildPanel.tscn" id="4_ukvv3"]
 [ext_resource type="PackedScene" uid="uid://bhverashnjcfs" path="res://scenes/ui/BarracksPanel.tscn" id="5_6oe71"]
 [ext_resource type="PackedScene" uid="uid://ceduv7ajmp8bx" path="res://scripts/resources/GachaPanel.tscn" id="6_lk24f"]
+[ext_resource type="PackedScene" uid="uid://chkbaadlarktn" path="res://scenes/ui/KitchenPanel.tscn" id="7_oex72"]
 
 [node name="Village" type="Node2D" unique_id=1896241077]
 script = ExtResource("1_la4qw")
@@ -13,13 +14,13 @@ script = ExtResource("1_la4qw")
 [node name="Environment" type="Node2D" parent="." unique_id=1170770432]
 
 [node name="SkyBackground" type="ColorRect" parent="Environment" unique_id=1540267619]
-offset_right = 2400.0
+offset_right = 2850.0
 offset_bottom = 720.0
 color = Color(0.11764706, 0.16078432, 0.23137255, 1)
 
 [node name="StreetGround" type="ColorRect" parent="Environment" unique_id=341731627]
 offset_top = 560.0
-offset_right = 2400.0
+offset_right = 2850.0
 offset_bottom = 720.0
 color = Color(0.2, 0.25490198, 0.33333334, 1)
 
@@ -59,6 +60,13 @@ offset_top = 250.0
 offset_right = 2228.0
 offset_bottom = 560.0
 text = "TAVERN GACHA\\n(Recruit)"
+
+[node name="BtnKitchen" type="Button" parent="Buildings" unique_id=1029596235]
+offset_left = 2368.0
+offset_top = 250.0
+offset_right = 2651.0
+offset_bottom = 560.0
+text = "BAKANAKO KITCHEN\\n(Cook Meals)"
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=2136765974]
 position = Vector2(1200, 360)
@@ -137,6 +145,10 @@ text = "Gacha"
 layout_mode = 2
 text = "House"
 
+[node name="NavKitchen" type="Button" parent="HUD/UIRoot/BottomNav" unique_id=312640489]
+layout_mode = 2
+text = "Kitchen"
+
 [node name="BtnBattle" type="Button" parent="HUD/UIRoot/BottomNav" unique_id=1904782568]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
@@ -207,5 +219,9 @@ visible = false
 layout_mode = 1
 
 [node name="GachaPanel" parent="HUD/UIRoot/ModalContainer" unique_id=1356582340 instance=ExtResource("6_lk24f")]
+visible = false
+layout_mode = 1
+
+[node name="KitchenPanel" parent="HUD/UIRoot/ModalContainer" unique_id=905809134 instance=ExtResource("7_oex72")]
 visible = false
 layout_mode = 1

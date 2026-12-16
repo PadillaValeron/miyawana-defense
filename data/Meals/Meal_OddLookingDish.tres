@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MealData" format=3 uid="uid://c4d1ltsdnt617"]
+
+[ext_resource type="Script" uid="uid://keq33xecg8h7" path="res://scripts/resources/MealData.gd" id="1_nc6ft"]
+
+[resource]
+script = ExtResource("1_nc6ft")
+id = "meal_odd_looking_dish"
+meal_name = "Odd looking dish..."
+description = "Congratulations, you invented a brand-new flavor profile: 'Bad Decisions.' Every bite tastes like a completely different mistake."
+is_bad_dish = true
+hp_bonus_pct = -0.2
+atk_bonus_pct = -0.2
+metadata/_custom_type_script = "uid://keq33xecg8h7"

@@ -21,7 +21,7 @@ func _ready() -> void:
 	mouse_exited.connect(_on_mouse_exited)
 	
 	if target_hunter and target_hunter.data:
-		health_bar.max_value = target_hunter.data.max_health
+		health_bar.max_value = target_hunter.get_max_health()
 		health_bar.value = target_hunter.current_health
 		mini_sprite.texture = target_hunter.data.texture_idle
 
@@ -47,6 +47,7 @@ func _process(_delta: float) -> void:
 	mini_sprite.scale = Vector2(base_mini_scale.x * squash_x, base_mini_scale.y * squash_y)
 	
 	# Health & Focus indicator
+	health_bar.max_value = target_hunter.get_max_health()
 	health_bar.value = target_hunter.current_health
 	if focus_badge:
 		focus_badge.visible = (target_hunter.current_command == Hunter.CommandState.FOCUS)

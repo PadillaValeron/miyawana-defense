@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MealData" format=3 uid="uid://c5rq60vwyblyp"]
+
+[ext_resource type="Resource" uid="uid://d0qm5i8eh6r0j" path="res://data/Materials/Mat_RawMeat.tres" id="1_8458j"]
+[ext_resource type="Script" uid="uid://keq33xecg8h7" path="res://scripts/resources/MealData.gd" id="1_hjebp"]
+[ext_resource type="Resource" uid="uid://bktxg8b5mjbk3" path="res://data/Materials/Mat_Herb.tres" id="2_sieww"]
+
+[resource]
+script = ExtResource("1_hjebp")
+ingredient_a = ExtResource("1_8458j")
+ingredient_b = ExtResource("2_sieww")
+atk_bonus_pct = 0.15
+move_speed_pct = 0.25
+atk_cooldown_reduction_pct = 0.15
+metadata/_custom_type_script = "uid://keq33xecg8h7"
