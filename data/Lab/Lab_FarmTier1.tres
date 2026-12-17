@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="LabNodeData" format=3 uid="uid://ci86cf3ykl8p1"]
+
+[ext_resource type="Script" uid="uid://dpv3pt0qf4gvu" path="res://scripts/resources/LabNodeData.gd" id="1_in52h"]
+[ext_resource type="Resource" uid="uid://c7nd3uwvfykfa" path="res://data/Lab/Lab_LuckyMeal.tres" id="2_ujsq5"]
+[ext_resource type="Resource" uid="uid://cavcnx6sdv03a" path="res://data/Lab/Lab_FarmSpeed.tres" id="3_0ud7b"]
+
+[resource]
+script = ExtResource("1_in52h")
+id = "Lab_FarmTier1"
+node_name = "Better stations"
+description = "next tier of items in farm"
+is_major_node = true
+prerequisites = Array[ExtResource("1_in52h")]([ExtResource("2_ujsq5"), ExtResource("3_0ud7b")])
+zenny_cost = 300
+required_materials = {
+"mat_apex_core": 1,
+"mat_bitterbug": 4,
+"mat_iron_ore": 4
+}
+effect_type = 3
+effect_value = 1.0
+metadata/_custom_type_script = "uid://dpv3pt0qf4gvu"

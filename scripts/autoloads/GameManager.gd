@@ -19,6 +19,7 @@ const SAVE_PATH: String = "user://savegame.json"
 @export var meal_catalog: Array[MealData] = []
 ## Fallback dish cooked when mixing 2 ingredients without a defined recipe!
 @export var fallback_bad_meal: MealData
+@export var lab_node_catalog: Array[LabNodeData] = []
 
 var hunters_by_id: Dictionary = {}
 var weapons_by_id: Dictionary = {}
@@ -26,6 +27,7 @@ var materials_by_id: Dictionary = {}
 var monsters_by_id: Dictionary = {}
 var missions_by_id: Dictionary = {}
 var meals_by_id: Dictionary = {}
+var lab_nodes_by_id: Dictionary = {}
 
 # ==============================================================================
 # PLAYER SAVE STATE
@@ -53,6 +55,13 @@ var lab_lucky_meal_bonus: float = 0.0 # Future Laboratory upgrade!
 var perm_bonus_hp: float = 0.0
 var perm_bonus_atk: float = 0.0
 var perm_bonus_def: float = 0.0
+
+# Laboratory Tech Tree, Gadgets & Structures State
+var unlocked_lab_nodes: Array[String] = []
+var lab_farm_speed_bonus: float = 0.0
+var farm_unlocked_tier: int = 0
+var unlocked_gadgets: Array[String] = []
+var unlocked_structures: Array[String] = []
 
 # ==============================================================================
 # KITCHEN & COOKING SYSTEM
@@ -166,6 +175,9 @@ func build_catalog_indexes() -> void:
 		if meal and meal.id != "": meals_by_id[meal.id] = meal
 	if fallback_bad_meal and fallback_bad_meal.id != "":
 		meals_by_id[fallback_bad_meal.id] = fallback_bad_meal
+	lab_nodes_by_id.clear()
+	for ln in lab_node_catalog:
+		if ln and ln.id != "": lab_nodes_by_id[ln.id] = ln
 
 func get_hunter_data(id: String) -> HunterData: return hunters_by_id.get(id, null)
 func get_weapon_data(id: String) -> WeaponData: return weapons_by_id.get(id, null)
@@ -177,7 +189,7 @@ func get_meal_data(id: String) -> MealData: return meals_by_id.get(id, null)
 func get_materials_by_category(cat: int) -> Array[MaterialData]:
 	var list: Array[MaterialData] = []
 	for m in material_catalog:
-		if m and m.category == cat:
+		if m and m.category == cat and m.tier <= farm_unlocked_tier:
 			list.append(m)
 	return list
 
@@ -239,7 +251,7 @@ func get_station_rate_per_minute(station_id: String) -> float:
 	var cfg: Dictionary = FARM_STATIONS_CONFIG.get(station_id, {})
 	if cfg.is_empty(): return 0.0
 	var st_lvl: int = int(farm_station_levels.get(station_id, 1))
-	var global_mult: float = 1.0 + (float(farm_global_level - 1) * 0.25)
+	var global_mult: float = 1.0 + (float(farm_global_level - 1) * 0.25) + lab_farm_speed_bonus
 	var local_mult: float = 1.0 + (float(st_lvl - 1) * 0.35)
 	return float(cfg["base_rate_min"]) * local_mult * global_mult
 
@@ -638,6 +650,57 @@ func mark_mission_completed(mission: MissionData) -> void:
 		add_material(str(mat_id), int(mission.reward_materials[mat_id]))
 
 # ==============================================================================
+# LABORATORY TECH TREE
+# ==============================================================================
+
+func is_lab_node_unlocked(node_id: String) -> bool:
+	return unlocked_lab_nodes.has(node_id)
+
+func are_lab_prerequisites_met(node_data: LabNodeData) -> bool:
+	if not node_data: return false
+	for prereq in node_data.prerequisites:
+		if prereq and not is_lab_node_unlocked(prereq.id):
+			return false
+	return true
+
+func can_research_lab_node(node_data: LabNodeData) -> bool:
+	if not node_data or is_lab_node_unlocked(node_data.id):
+		return false
+	if not are_lab_prerequisites_met(node_data):
+		return false
+	return can_afford_recipe(node_data.zenny_cost, node_data.required_materials)
+
+func research_lab_node(node_data: LabNodeData) -> bool:
+	if not can_research_lab_node(node_data):
+		return false
+	if not consume_recipe(node_data.zenny_cost, node_data.required_materials):
+		return false
+		
+	unlocked_lab_nodes.append(node_data.id)
+	
+	# Apply permanent effect based on node type
+	match node_data.effect_type:
+		LabNodeData.EffectType.PERM_STATS:
+			perm_bonus_hp += node_data.perm_hp
+			perm_bonus_atk += node_data.perm_atk
+			perm_bonus_def += node_data.perm_def
+		LabNodeData.EffectType.LUCKY_MEAL_RATE:
+			lab_lucky_meal_bonus += node_data.effect_value
+		LabNodeData.EffectType.FARM_SPEED:
+			lab_farm_speed_bonus += node_data.effect_value
+		LabNodeData.EffectType.FARM_TIER_UNLOCK:
+			farm_unlocked_tier = max(farm_unlocked_tier, int(node_data.effect_value))
+		LabNodeData.EffectType.UNLOCK_GADGET:
+			if node_data.unlock_target_id != "" and not unlocked_gadgets.has(node_data.unlock_target_id):
+				unlocked_gadgets.append(node_data.unlock_target_id)
+		LabNodeData.EffectType.UNLOCK_STRUCTURE:
+			if node_data.unlock_target_id != "" and not unlocked_structures.has(node_data.unlock_target_id):
+				unlocked_structures.append(node_data.unlock_target_id)
+				
+	save_game()
+	return true
+
+# ==============================================================================
 # PERSISTENCE: JSON SAVE & LOAD
 # ==============================================================================
 
@@ -652,11 +715,16 @@ func initialize_new_game_defaults() -> void:
 	active_squad_ids.clear()
 	completed_missions.clear()
 	discovered_meals.clear()
+	unlocked_lab_nodes.clear()
+	unlocked_gadgets.clear()
+	unlocked_structures.clear()
 	active_meal_id = ""
 	active_meal_is_lucky = false
 	perm_bonus_hp = 0.0
 	perm_bonus_atk = 0.0
 	perm_bonus_def = 0.0
+	lab_farm_speed_bonus = 0.0
+	farm_unlocked_tier = 0
 	
 	farm_global_level = 1
 	farm_station_levels = { "zenny_mill": 1, "mine": 1, "mushrooms": 1, "plants": 1, "honey": 1, "fishing": 1 }
@@ -704,7 +772,12 @@ func save_game() -> void:
 		"lab_lucky_meal_bonus": lab_lucky_meal_bonus,
 		"perm_bonus_hp": perm_bonus_hp,
 		"perm_bonus_atk": perm_bonus_atk,
-		"perm_bonus_def": perm_bonus_def
+		"perm_bonus_def": perm_bonus_def,
+		"unlocked_lab_nodes": unlocked_lab_nodes,
+		"lab_farm_speed_bonus": lab_farm_speed_bonus,
+		"farm_unlocked_tier": farm_unlocked_tier,
+		"unlocked_gadgets": unlocked_gadgets,
+		"unlocked_structures": unlocked_structures
 	}
 	var file: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file:
@@ -780,6 +853,15 @@ func load_game() -> void:
 	perm_bonus_hp = float(data.get("perm_bonus_hp", 0.0))
 	perm_bonus_atk = float(data.get("perm_bonus_atk", 0.0))
 	perm_bonus_def = float(data.get("perm_bonus_def", 0.0))
+	
+	unlocked_lab_nodes.clear()
+	for ln_id in data.get("unlocked_lab_nodes", []): unlocked_lab_nodes.append(str(ln_id))
+	lab_farm_speed_bonus = float(data.get("lab_farm_speed_bonus", 0.0))
+	farm_unlocked_tier = int(data.get("farm_unlocked_tier", 0))
+	unlocked_gadgets.clear()
+	for g_id in data.get("unlocked_gadgets", []): unlocked_gadgets.append(str(g_id))
+	unlocked_structures.clear()
+	for s_id in data.get("unlocked_structures", []): unlocked_structures.append(str(s_id))
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:

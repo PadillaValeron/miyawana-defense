@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="LabNodeData" format=3 uid="uid://bcg6sbws2mv8t"]
+
+[ext_resource type="Script" uid="uid://dpv3pt0qf4gvu" path="res://scripts/resources/LabNodeData.gd" id="1_2uako"]
+
+[resource]
+script = ExtResource("1_2uako")
+is_major_node = true
+perm_hp = 15.0
+perm_atk = 2.0
+perm_def = 2.0
+metadata/_custom_type_script = "uid://dpv3pt0qf4gvu"

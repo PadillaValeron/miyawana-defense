@@ -1,0 +1,224 @@
+[gd_scene format=3 uid="uid://bw3wantnkvblr"]
+
+[ext_resource type="Script" uid="uid://nhruqkk57oxv" path="res://scenes/ui/LabPanel.gd" id="1_lab_script"]
+[ext_resource type="Script" uid="uid://cfxrg3quonaf0" path="res://scripts/ui/LabTreeLines.gd" id="2_meq6w"]
+[ext_resource type="PackedScene" uid="uid://byxne8eyv0nhq" path="res://scenes/ui/LabNodeButton.tscn" id="3_e3vla"]
+[ext_resource type="Resource" uid="uid://bcg6sbws2mv8t" path="res://data/Lab/Lab_Root.tres" id="4_jphum"]
+[ext_resource type="Resource" uid="uid://cavcnx6sdv03a" path="res://data/Lab/Lab_FarmSpeed.tres" id="5_q0a8d"]
+[ext_resource type="Resource" uid="uid://c7nd3uwvfykfa" path="res://data/Lab/Lab_LuckyMeal.tres" id="6_35u8j"]
+[ext_resource type="Resource" uid="uid://ci86cf3ykl8p1" path="res://data/Lab/Lab_FarmTier1.tres" id="7_d4tm6"]
+
+[node name="LabPanel" type="Control" unique_id=1122448182]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_lab_script")
+
+[node name="Backdrop" type="ColorRect" parent="." unique_id=257203854]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.8)
+
+[node name="Window" type="PanelContainer" parent="." unique_id=326026628]
+custom_minimum_size = Vector2(1040, 620)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -520.0
+offset_top = -310.0
+offset_right = 520.0
+offset_bottom = 310.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="Window" unique_id=1462585544]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="MainVBox" type="VBoxContainer" parent="Window/Margin" unique_id=1459356130]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Window/Margin/MainVBox" unique_id=424180611]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="Window/Margin/MainVBox/Header" unique_id=1108267541]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "MIYAWANA LABORATORY"
+
+[node name="ZennyLabel" type="Label" parent="Window/Margin/MainVBox/Header" unique_id=2044465286]
+modulate = Color(0.992157, 0.878431, 0.278431, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Zenny: 0"
+
+[node name="BtnClose" type="Button" parent="Window/Margin/MainVBox/Header" unique_id=1300826148]
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+text = " X "
+
+[node name="TabBar" type="HBoxContainer" parent="Window/Margin/MainVBox" unique_id=1361982291]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TabTree" type="Button" parent="Window/Margin/MainVBox/TabBar" unique_id=1373913374]
+custom_minimum_size = Vector2(150, 38)
+layout_mode = 2
+text = "TECH TREE"
+
+[node name="TabGadgets" type="Button" parent="Window/Margin/MainVBox/TabBar" unique_id=1254330901]
+custom_minimum_size = Vector2(150, 38)
+layout_mode = 2
+text = "GADGETS"
+
+[node name="TabStructures" type="Button" parent="Window/Margin/MainVBox/TabBar" unique_id=2139168949]
+custom_minimum_size = Vector2(150, 38)
+layout_mode = 2
+text = "STRUCTURES"
+
+[node name="TreeView" type="HBoxContainer" parent="Window/Margin/MainVBox" unique_id=1195744469]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="TreeScroll" type="ScrollContainer" parent="Window/Margin/MainVBox/TreeView" unique_id=1882612825]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.45
+horizontal_scroll_mode = 0
+
+[node name="TreeCanvas" type="Control" parent="Window/Margin/MainVBox/TreeView/TreeScroll" unique_id=1686899431]
+custom_minimum_size = Vector2(540, 900)
+layout_mode = 2
+
+[node name="LinesLayer" type="Control" parent="Window/Margin/MainVBox/TreeView/TreeScroll/TreeCanvas" unique_id=2102298272]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_meq6w")
+
+[node name="NodesLayer" type="Control" parent="Window/Margin/MainVBox/TreeView/TreeScroll/TreeCanvas" unique_id=851207743]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="LabNodeButton" parent="Window/Margin/MainVBox/TreeView/TreeScroll/TreeCanvas/NodesLayer" unique_id=2034449361 instance=ExtResource("3_e3vla")]
+layout_mode = 0
+offset_left = 204.0
+offset_top = -3.0
+offset_right = 268.0
+offset_bottom = 61.0
+node_data = ExtResource("4_jphum")
+
+[node name="LabNodeButton2" parent="Window/Margin/MainVBox/TreeView/TreeScroll/TreeCanvas/NodesLayer" unique_id=389701152 instance=ExtResource("3_e3vla")]
+layout_mode = 0
+offset_left = 105.0
+offset_top = 107.0
+offset_right = 169.0
+offset_bottom = 171.0
+node_data = ExtResource("5_q0a8d")
+
+[node name="LabNodeButton3" parent="Window/Margin/MainVBox/TreeView/TreeScroll/TreeCanvas/NodesLayer" unique_id=1228004776 instance=ExtResource("3_e3vla")]
+layout_mode = 0
+offset_left = 319.0
+offset_top = 104.0
+offset_right = 383.0
+offset_bottom = 168.0
+node_data = ExtResource("6_35u8j")
+
+[node name="LabNodeButton4" parent="Window/Margin/MainVBox/TreeView/TreeScroll/TreeCanvas/NodesLayer" unique_id=1534294772 instance=ExtResource("3_e3vla")]
+layout_mode = 0
+offset_left = 209.0
+offset_top = 260.0
+offset_right = 273.0
+offset_bottom = 324.0
+node_data = ExtResource("7_d4tm6")
+
+[node name="InspectorPanel" type="PanelContainer" parent="Window/Margin/MainVBox/TreeView" unique_id=1036148615]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="InspMargin" type="MarginContainer" parent="Window/Margin/MainVBox/TreeView/InspectorPanel" unique_id=1358272118]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="InspVBox" type="VBoxContainer" parent="Window/Margin/MainVBox/TreeView/InspectorPanel/InspMargin" unique_id=127265867]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="NodeIcon" type="TextureRect" parent="Window/Margin/MainVBox/TreeView/InspectorPanel/InspMargin/InspVBox" unique_id=932929460]
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NodeTitle" type="Label" parent="Window/Margin/MainVBox/TreeView/InspectorPanel/InspMargin/InspVBox" unique_id=336933922]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+autowrap_mode = 2
+
+[node name="NodeTag" type="Label" parent="Window/Margin/MainVBox/TreeView/InspectorPanel/InspMargin/InspVBox" unique_id=1026588987]
+modulate = Color(0.992157, 0.878431, 0.278431, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+
+[node name="NodeDesc" type="RichTextLabel" parent="Window/Margin/MainVBox/TreeView/InspectorPanel/InspMargin/InspVBox" unique_id=437268888]
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="NodeRecipe" type="RichTextLabel" parent="Window/Margin/MainVBox/TreeView/InspectorPanel/InspMargin/InspVBox" unique_id=228409675]
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="BtnResearch" type="Button" parent="Window/Margin/MainVBox/TreeView/InspectorPanel/InspMargin/InspVBox" unique_id=101811861]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_vertical = 10
+text = "RESEARCH!"
+
+[node name="GadgetsView" type="Label" parent="Window/Margin/MainVBox" unique_id=249148671]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+text = "GADGETS UPGRADE MENU (Coming in Part 2!)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="StructuresView" type="Label" parent="Window/Margin/MainVBox" unique_id=1674407522]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+text = "DEFENSIVE STRUCTURES & TRAPS MENU (Coming in Part 2!)"
+horizontal_alignment = 1
+vertical_alignment = 1

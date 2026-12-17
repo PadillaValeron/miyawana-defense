@@ -16,6 +16,7 @@ extends Node2D
 @onready var btn_guild: Button = $Buildings/BtnGuild
 @onready var btn_gacha: Button = $Buildings/BtnGacha
 @onready var btn_kitchen: Button = get_node_or_null("Buildings/BtnKitchen")
+@onready var btn_lab: Button = get_node_or_null("Buildings/BtnLab")
 
 # Top Resource Bar
 @onready var zenny_label: Label = $HUD/UIRoot/TopBar/HBox/ZennyLabel
@@ -29,7 +30,9 @@ extends Node2D
 @onready var nav_guild: Button = $HUD/UIRoot/BottomNav/NavGuild
 @onready var nav_gacha: Button = $HUD/UIRoot/BottomNav/NavGacha
 @onready var nav_kitchen: Button = get_node_or_null("HUD/UIRoot/BottomNav/NavKitchen")
+@onready var nav_lab: Button = get_node_or_null("HUD/UIRoot/BottomNav/NavLab")
 @onready var btn_battle: Button = $HUD/UIRoot/BottomNav/BtnBattle
+
 
 # Modals & Panels
 @onready var info_popup: Panel = $HUD/UIRoot/ModalContainer/InfoPopup
@@ -43,6 +46,7 @@ extends Node2D
 @onready var barracks_panel: BarracksPanel = get_node_or_null("HUD/UIRoot/ModalContainer/BarracksPanel")
 @onready var gacha_panel: GachaPanel = get_node_or_null("HUD/UIRoot/ModalContainer/GachaPanel")
 @onready var kitchen_panel: KitchenPanel = get_node_or_null("HUD/UIRoot/ModalContainer/KitchenPanel")
+@onready var lab_panel: LabPanel = get_node_or_null("HUD/UIRoot/ModalContainer/LabPanel")
 
 # Camera Panning
 var is_dragging: bool = false
@@ -69,6 +73,9 @@ func _ready() -> void:
 	btn_gacha.pressed.connect(func(): _on_building_clicked("gacha"))
 	if btn_kitchen:
 		btn_kitchen.pressed.connect(func(): _on_building_clicked("kitchen"))
+	if btn_lab:
+		btn_lab.pressed.connect(func(): _on_building_clicked("lab"))
+	
 	
 	# 3. Connect Bottom Quick Navigation
 	nav_farm.pressed.connect(func(): pan_camera_to(btn_farm.position.x + btn_farm.size.x * 0.5))
@@ -78,7 +85,8 @@ func _ready() -> void:
 	nav_gacha.pressed.connect(func(): pan_camera_to(btn_gacha.position.x + btn_gacha.size.x * 0.5))
 	if nav_kitchen and btn_kitchen:
 		nav_kitchen.pressed.connect(func(): pan_camera_to(btn_kitchen.position.x + btn_kitchen.size.x * 0.5))
-		
+	if nav_lab and btn_lab:
+		nav_lab.pressed.connect(func(): pan_camera_to(btn_lab.position.x + btn_lab.size.x * 0.5))
 	btn_battle.pressed.connect(_on_deploy_to_battle_pressed)
 	btn_close_modal.pressed.connect(close_all_modals)
 	
@@ -198,6 +206,8 @@ func _on_building_clicked(zone_id: String) -> void:
 			if gacha_panel: gacha_panel.open_panel()
 		"kitchen":
 			if kitchen_panel: kitchen_panel.open_panel()
+		"lab":
+			if lab_panel: lab_panel.open_panel()
 
 func open_placeholder_modal(title: String, desc: String) -> void:
 	modal_title.text = title

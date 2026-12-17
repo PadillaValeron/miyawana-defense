@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="LabNodeData" format=3 uid="uid://cavcnx6sdv03a"]
+
+[ext_resource type="Script" uid="uid://dpv3pt0qf4gvu" path="res://scripts/resources/LabNodeData.gd" id="1_wogai"]
+[ext_resource type="Resource" uid="uid://bcg6sbws2mv8t" path="res://data/Lab/Lab_Root.tres" id="2_y7vox"]
+
+[resource]
+script = ExtResource("1_wogai")
+id = "Lab_FarmSpeed"
+node_name = "Foolproof farm manual"
+description = "Farm stations work faster"
+prerequisites = Array[ExtResource("1_wogai")]([ExtResource("2_y7vox")])
+zenny_cost = 150
+required_materials = {
+"mat_iron_ore": 3
+}
+effect_type = 2
+effect_value = 0.25
+metadata/_custom_type_script = "uid://dpv3pt0qf4gvu"

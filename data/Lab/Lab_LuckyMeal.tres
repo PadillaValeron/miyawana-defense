@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="LabNodeData" format=3 uid="uid://c7nd3uwvfykfa"]
+
+[ext_resource type="Script" uid="uid://dpv3pt0qf4gvu" path="res://scripts/resources/LabNodeData.gd" id="1_vqyej"]
+[ext_resource type="Resource" uid="uid://bcg6sbws2mv8t" path="res://data/Lab/Lab_Root.tres" id="2_7cboq"]
+
+[resource]
+script = ExtResource("1_vqyej")
+id = "Lab_LuckyMeal"
+node_name = "Lucky spices"
+description = "lucky meal rate up"
+prerequisites = Array[ExtResource("1_vqyej")]([ExtResource("2_7cboq")])
+zenny_cost = 150
+required_materials = {
+"mat_blue_mushroom": 2,
+"mat_honey": 2
+}
+effect_type = 1
+effect_value = 0.1
+metadata/_custom_type_script = "uid://dpv3pt0qf4gvu"

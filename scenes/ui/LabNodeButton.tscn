@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://byxne8eyv0nhq"]
+
+[ext_resource type="Script" uid="uid://cjcm68y6vjiaf" path="res://scripts/ui/LabNodeButton.gd" id="1_18n1h"]
+
+[node name="LabNodeButton" type="Button" unique_id=2034449361]
+custom_minimum_size = Vector2(64, 64)
+offset_right = 64.0
+offset_bottom = 64.0
+script = ExtResource("1_18n1h")
+
+[node name="NodeIcon" type="TextureRect" parent="." unique_id=107868608]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5

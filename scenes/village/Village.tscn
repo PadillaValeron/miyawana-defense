@@ -7,20 +7,22 @@
 [ext_resource type="PackedScene" uid="uid://bhverashnjcfs" path="res://scenes/ui/BarracksPanel.tscn" id="5_6oe71"]
 [ext_resource type="PackedScene" uid="uid://ceduv7ajmp8bx" path="res://scripts/resources/GachaPanel.tscn" id="6_lk24f"]
 [ext_resource type="PackedScene" uid="uid://chkbaadlarktn" path="res://scenes/ui/KitchenPanel.tscn" id="7_oex72"]
+[ext_resource type="PackedScene" uid="uid://bw3wantnkvblr" path="res://scenes/ui/LabPanel.tscn" id="8_tlef7"]
 
 [node name="Village" type="Node2D" unique_id=1896241077]
 script = ExtResource("1_la4qw")
+village_width = 3250.0
 
 [node name="Environment" type="Node2D" parent="." unique_id=1170770432]
 
 [node name="SkyBackground" type="ColorRect" parent="Environment" unique_id=1540267619]
-offset_right = 2850.0
+offset_right = 3250.0
 offset_bottom = 720.0
 color = Color(0.11764706, 0.16078432, 0.23137255, 1)
 
 [node name="StreetGround" type="ColorRect" parent="Environment" unique_id=341731627]
 offset_top = 560.0
-offset_right = 2850.0
+offset_right = 3250.0
 offset_bottom = 720.0
 color = Color(0.2, 0.25490198, 0.33333334, 1)
 
@@ -67,6 +69,13 @@ offset_top = 250.0
 offset_right = 2651.0
 offset_bottom = 560.0
 text = "BAKANAKO KITCHEN\\n(Cook Meals)"
+
+[node name="BtnLab" type="Button" parent="Buildings" unique_id=1021806057]
+offset_left = 2784.0
+offset_top = 250.0
+offset_right = 3067.0
+offset_bottom = 560.0
+text = "LABORATORY\\n(Tech & Gear)"
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=2136765974]
 position = Vector2(1200, 360)
@@ -149,6 +158,10 @@ text = "House"
 layout_mode = 2
 text = "Kitchen"
 
+[node name="NavLab" type="Button" parent="HUD/UIRoot/BottomNav" unique_id=1084509092]
+layout_mode = 2
+text = "Lab"
+
 [node name="BtnBattle" type="Button" parent="HUD/UIRoot/BottomNav" unique_id=1904782568]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
@@ -223,5 +236,9 @@ visible = false
 layout_mode = 1
 
 [node name="KitchenPanel" parent="HUD/UIRoot/ModalContainer" unique_id=905809134 instance=ExtResource("7_oex72")]
+visible = false
+layout_mode = 1
+
+[node name="LabPanel" parent="HUD/UIRoot/ModalContainer" unique_id=1122448182 instance=ExtResource("8_tlef7")]
 visible = false
 layout_mode = 1
